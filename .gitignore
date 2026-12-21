@@ -1,0 +1,16 @@
+**/target/
+**/node_modules/
+**/.next/
+**/*.tsbuildinfo
+.env*
+!.env.example
+.idea/
+.vscode/
+*.log
+**/.sandbox/
+**/playwright-report/
+**/test-results/
+**/coverage/
+**/*.pem
+**/*.key
+**/.DS_Store
