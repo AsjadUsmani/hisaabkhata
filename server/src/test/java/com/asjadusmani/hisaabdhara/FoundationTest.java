@@ -242,4 +242,234 @@ class FoundationTest {
     client.post("/auth/passkeys/verify", response, 422);
     client.post("/auth/passkeys/verify", response, 422);
   }
+
+  private String addContact(Client c, String root, String kind, Map<String, String> settings)
+      throws Exception {
+    var profile =
+        Map.of(
+            "name",
+            "Anjali Patel",
+            "mobile",
+            "+919876543210",
+            "notes",
+            "Friday delivery",
+            "tags",
+            List.of("Retail"));
+    var terms = new HashMap<>(settings);
+    terms.put("kind", kind);
+    var contact = c.post(root + "/customers", Map.of("profile", profile, "account", terms), 201);
+    return root + "/accounts/" + contact.at("/accounts/0/id").asString();
+  }
+
+  private String id(JsonNode posting) {
+    return posting.at("/entries/0/id").asString();
+  }
+
+  private void balance(JsonNode posting, String amount) {
+    assertEquals(amount, posting.at("/balance/signedPaise").asString());
+  }
+
+  @Test
+  void handCalculatedStatementReplaysReceiptsAndCorrectsWithoutMutatingHistory() throws Exception {
+    var c = new Client();
+    c.register();
+    String root = "/businesses/" + c.business(),
+        account = addContact(c, root, "CUSTOMER", Map.of()),
+        path = account + "/entries";
+    assertEquals(1, c.get(root + "/accounts?q=6543", 200).get("items").size());
+    assertEquals(1, c.get(root + "/accounts?q=Anjli", 200).get("items").size());
+    assertEquals(1, c.get(root + "/accounts?q=friday", 200).get("items").size());
+    var a =
+        c.post(
+            path,
+            Map.of(
+                "type",
+                "OPENING",
+                "openingDirection",
+                "DUE",
+                "amountPaise",
+                "50000",
+                "entryDate",
+                "2026-12-10",
+                "dueDate",
+                "2026-12-12"),
+            201);
+    balance(a, "50000");
+    var b =
+        c.post(
+            path,
+            Map.of(
+                "type",
+                "YOU_GAVE",
+                "amountPaise",
+                "80000",
+                "entryDate",
+                "2026-12-11",
+                "dueDate",
+                "2026-12-20"),
+            201);
+    balance(b, "130000");
+    var key = UUID.randomUUID();
+    var receipt =
+        Map.of(
+            "type",
+            "YOU_GOT",
+            "amountPaise",
+            "90000",
+            "entryDate",
+            "2026-12-14",
+            "paymentMode",
+            "CASH");
+    var paid = c.send("POST", path, receipt, key, 201);
+    balance(paid, "40000");
+    assertEquals(id(a), paid.at("/allocations/0/dueEntryId").asString());
+    assertEquals("40000", paid.at("/allocations/1/amountPaise").asString());
+    assertEquals(paid, c.send("POST", path, receipt, key, 201));
+    balance(
+        c.post(
+            path,
+            Map.of("type", "DISCOUNT", "amountPaise", "5000", "entryDate", "2026-12-15"),
+            201),
+        "35000");
+    var cheque =
+        c.post(
+            path,
+            Map.of(
+                "type",
+                "YOU_GOT",
+                "amountPaise",
+                "40000",
+                "entryDate",
+                "2026-12-16",
+                "paymentMode",
+                "CHEQUE"),
+            201);
+    balance(cheque, "-5000");
+    assertEquals("5000", cheque.get("advancePaise").asString());
+    var bounce = Map.of("entryDate", "2026-12-17", "reason", "Bounced cheque");
+    var reverse = path + "/" + id(cheque) + "/reversals";
+    balance(c.post(reverse, bounce, 201), "35000");
+    c.post(reverse, bounce, 409);
+    var corrected =
+        c.post(
+            path + "/" + id(b) + "/corrections",
+            Map.of(
+                "reason",
+                "Correct bill",
+                "replacement",
+                Map.of("type", "YOU_GAVE", "amountPaise", "75000", "entryDate", "2026-12-18")),
+            201);
+    balance(corrected, "30000");
+    assertEquals(2, corrected.get("entries").size());
+    assertEquals("2026-12-20", c.get(account, 200).get("oldestDue").asString());
+    var statement = c.get(account + "/statement?from=2026-12-14&to=2026-12-18&limit=2", 200);
+    assertEquals("8", statement.get("snapshot").asString());
+    assertEquals("2", statement.get("nextCursor").asString());
+    assertEquals(
+        json.valueToTree(
+            Map.of(
+                "openingPaise",
+                "130000",
+                "givenPaise",
+                "75000",
+                "gotPaise",
+                "130000",
+                "adjustmentsPaise",
+                "-45000",
+                "excludedNetPaise",
+                "0",
+                "closingPaise",
+                "30000")),
+        statement.get("summary"));
+    assertEquals("30000", statement.at("/items/0/runningBalancePaise").asString());
+    assertEquals(
+        "30000", c.get(root + "/accounts?status=DUE", 200).at("/totals/receivePaise").asString());
+    try (var cx = db.getConnection()) {
+      var s = cx.createStatement();
+      assertThrows(
+          java.sql.SQLException.class, () -> s.execute("delete from ledger_entries where false"));
+      assertThrows(
+          java.sql.SQLException.class,
+          () -> s.execute("update payment_allocations set amount=1 where false"));
+    }
+  }
+
+  @Test
+  void concurrentRetriesAndLimitsAreSerialisedAndCrossTenantAccountsAreHidden() throws Exception {
+    var c = new Client();
+    c.register();
+    String root = "/businesses/" + c.business(),
+        account =
+            addContact(
+                c, root, "CUSTOMER", Map.of("creditLimitPaise", "500", "limitAction", "BLOCK")),
+        path = account + "/entries";
+    var input = Map.of("type", "YOU_GAVE", "amountPaise", "300", "entryDate", "2026-12-10");
+    var key = UUID.randomUUID();
+    try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+      var one = pool.submit(() -> c.send("POST", path, input, key, 201));
+      var two = pool.submit(() -> c.send("POST", path, input, key, 201));
+      assertEquals(one.get(), two.get());
+    }
+    c.post(path, input, 409);
+    c.send(
+        "POST",
+        path,
+        Map.of("type", "YOU_GAVE", "amountPaise", "1", "entryDate", "2026-12-10"),
+        key,
+        409);
+    assertEquals(1, c.get(account + "/statement", 200).get("items").size());
+    var other =
+        "/businesses/"
+            + c.business()
+            + "/accounts/"
+            + account.substring(account.lastIndexOf('/') + 1);
+    c.get(other + "/statement", 404);
+    c.post(other + "/entries", input, 404);
+    c.post(path, Map.of("type", "YOU_GAVE", "amountPaise", "1.25", "entryDate", "2026-12-11"), 400);
+    c.post(
+        path,
+        Map.of("type", "YOU_GAVE", "amountPaise", "9223372036854775808", "entryDate", "2026-12-11"),
+        400);
+  }
+
+  @Test
+  void manualAllocationAndRollbackOnInvalidReplacement() throws Exception {
+    var c = new Client();
+    c.register();
+    var account = addContact(c, "/businesses/" + c.business(), "SUPPLIER", Map.of());
+    var path = account + "/entries";
+    var input = Map.of("type", "BOUGHT_ON_CREDIT", "amountPaise", "200", "entryDate", "2026-12-10");
+    var a = c.post(path, input, 201);
+    var b = c.post(path, input, 201);
+    var result =
+        c.post(
+            path,
+            Map.of(
+                "type",
+                "YOU_PAID",
+                "amountPaise",
+                "250",
+                "entryDate",
+                "2026-12-11",
+                "paymentMode",
+                "UPI",
+                "allocationMode",
+                "MANUAL",
+                "allocations",
+                List.of(Map.of("dueEntryId", id(b), "amountPaise", "200"))),
+            201);
+    assertEquals(id(b), result.at("/allocations/0/dueEntryId").asString());
+    balance(result, "150");
+    c.post(
+        path + "/" + id(a) + "/corrections",
+        Map.of(
+            "reason",
+            "Bad correction",
+            "replacement",
+            Map.of("type", "YOU_GAVE", "amountPaise", "500", "entryDate", "2026-12-15")),
+        422);
+    c.post(path + "/" + id(b) + "/reversals", Map.of("reason", "Would invalidate allocation"), 409);
+    assertEquals(3, c.get(account + "/statement", 200).get("items").size());
+    balance(c.get(account, 200), "150");
+  }
 }

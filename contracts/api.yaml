@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Hisaabdhara HTTP contract
-  version: 0.1.0
+  version: 0.2.0
   contact:
     name: Asjad Usmani
     email: asjadusmani4@gmail.com
@@ -866,6 +866,644 @@ paths:
           $ref: '#/components/responses/Throttled'
         default:
           $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts:
+    get:
+      tags:
+      - Customers
+      operationId: listAccounts
+      summary: Search customers and suppliers with scoped balances
+      x-phase: 2
+      x-access: Owner, manager or assigned staff
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DUE
+          - ADVANCE
+          - SETTLED
+          - OVERDUE
+      - name: minPaise
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/NonNegative'
+      - name: maxPaise
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/NonNegative'
+      - name: kind
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/AccountKind'
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - HIGHEST_DUE
+          - OLDEST_DUE
+          - RECENT
+          - NAME
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+      - name: archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - in: query
+        name: tag
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: Redact query text from logs. Never include unauthorised business
+        totals. Opaque cursors preserve scope and snapshot. Filter phone and note
+        fragments in a redacted request. The application UI does not persist q in
+        the URL.
+  /businesses/{businessId}/customers:
+    post:
+      tags:
+      - Customers
+      operationId: createCustomer
+      summary: Register a person with a first customer or supplier account
+      x-phase: 2
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerInput'
+      responses:
+        '201':
+          description: Resource created
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/customers/{customerId}:
+    get:
+      tags:
+      - Customers
+      operationId: getCustomer
+      summary: Read the permitted profile and accounts
+      x-phase: 2
+      x-access: Owner, manager or assigned staff
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: customerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      tags:
+      - Customers
+      operationId: updateCustomer
+      summary: Update the profile section
+      x-phase: 2
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: customerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/customers/{customerId}/accounts:
+    post:
+      tags:
+      - Customers
+      operationId: addAccount
+      summary: Add a distinct supplier or customer ledger
+      x-phase: 2
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: customerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountSettings'
+      responses:
+        '201':
+          description: Resource created
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}:
+    get:
+      tags:
+      - Customers
+      operationId: getAccount
+      summary: Read account terms and balance
+      x-phase: 2
+      x-access: Owner, manager or assigned staff
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: Restrict member-specific pin state and ledger totals to the current
+        permissions.
+    patch:
+      tags:
+      - Customers
+      operationId: updateTerms
+      summary: Set credit limits and terms without changing account kind
+      x-phase: 2
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountSettings'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/preferences:
+    post:
+      tags:
+      - Customers
+      operationId: setAccountFlags
+      summary: Pin or favourite an account for this member
+      x-phase: 2
+      x-access: Owner, manager or assigned staff
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Flags'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flags'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/entries:
+    post:
+      tags:
+      - Ledger
+      operationId: createEntry
+      summary: Record one financial command
+      x-phase: 2
+      x-access: Owner, manager or assigned staff
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntryInput'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Posting'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: Lock the balance, authorise, validate limits, allocate and commit
+        ledger, projection, audit, result and outbox together. Retry with the same
+        Idempotency-Key. A mismatched replay returns 409.
+  /businesses/{businessId}/accounts/{accountId}/entries/{entryId}:
+    get:
+      tags:
+      - Ledger
+      operationId: getEntry
+      summary: Read entry details and correction links
+      x-phase: 2
+      x-access: Owner, manager or assigned staff
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/entries/{entryId}/reversals:
+    post:
+      tags:
+      - Ledger
+      operationId: reverseEntry
+      summary: Append an equal and opposite entry with reason
+      x-phase: 2
+      x-access: Owner or manager or explicit reversal grant
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Posting'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/entries/{entryId}/corrections:
+    post:
+      tags:
+      - Ledger
+      operationId: correctEntry
+      summary: Reverse then replace in one transaction
+      x-phase: 2
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Correction'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Posting'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/statement:
+    get:
+      tags:
+      - Ledger
+      operationId: getStatement
+      summary: Read a statement with running balances and full filtered totals
+      x-phase: 2
+      x-access: Owner, manager or assigned staff
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: preset
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Preset'
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: staffId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: snapshot
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: mode
+        schema:
+          $ref: '#/components/schemas/Mode'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntryPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
 components:
   securitySchemes:
     Access:
@@ -881,6 +1519,121 @@ components:
       in: header
       name: X-CSRF-Token
   schemas:
+    Account:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 1
+        settings:
+          $ref: '#/components/schemas/AccountSettings'
+        balance:
+          $ref: '#/components/schemas/Balance'
+        oldestDue:
+          type: string
+          format: date
+        lastActivity:
+          type: string
+          format: date-time
+        pinned:
+          type: boolean
+        favourite:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - customerId
+      - displayName
+      - settings
+      - balance
+      - pinned
+      - favourite
+      - version
+    AccountKind:
+      type: string
+      enum:
+      - CUSTOMER
+      - SUPPLIER
+    AccountPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+        nextCursor:
+          type: string
+          minLength: 1
+        totals:
+          $ref: '#/components/schemas/BalanceTotals'
+      required:
+      - items
+      description: Permission-gated totals for all matching accounts, separated by
+        direction and kind.
+    AccountSettings:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          $ref: '#/components/schemas/AccountKind'
+        creditLimitPaise:
+          $ref: '#/components/schemas/NonNegative'
+        limitAction:
+          type: string
+          enum:
+          - WARN
+          - BLOCK
+        termDays:
+          type: integer
+          minimum: 0
+      required:
+      - kind
+      description: Once created, the account kind cannot change. A person may have
+        one account of each kind.
+    Allocation:
+      type: object
+      additionalProperties: false
+      properties:
+        settlementEntryId:
+          type: string
+          format: uuid
+        dueEntryId:
+          type: string
+          format: uuid
+        amountPaise:
+          $ref: '#/components/schemas/Paise'
+        action:
+          type: string
+          enum:
+          - APPLY
+          - RELEASE
+      required:
+      - settlementEntryId
+      - dueEntryId
+      - amountPaise
+      - action
+    AllocationInput:
+      type: object
+      additionalProperties: false
+      properties:
+        dueEntryId:
+          type: string
+          format: uuid
+        amountPaise:
+          $ref: '#/components/schemas/Paise'
+      required:
+      - dueEntryId
+      - amountPaise
     Audit:
       type: object
       additionalProperties: false
@@ -922,6 +1675,42 @@ components:
       - items
       description: The cursor is omitted on the final page. Any summary covers the
         entire authorised filter.
+    Balance:
+      type: object
+      additionalProperties: false
+      properties:
+        signedPaise:
+          $ref: '#/components/schemas/Total'
+        state:
+          type: string
+          enum:
+          - DUE
+          - ADVANCE
+          - SETTLED
+        asOf:
+          type: string
+          format: date-time
+      required:
+      - signedPaise
+      - state
+      - asOf
+    BalanceTotals:
+      type: object
+      additionalProperties: false
+      properties:
+        receivePaise:
+          $ref: '#/components/schemas/NonNegative'
+        payPaise:
+          $ref: '#/components/schemas/NonNegative'
+        customerAdvancePaise:
+          $ref: '#/components/schemas/NonNegative'
+        supplierAdvancePaise:
+          $ref: '#/components/schemas/NonNegative'
+      required:
+      - receivePaise
+      - payPaise
+      - customerAdvancePaise
+      - supplierAdvancePaise
     Business:
       type: object
       additionalProperties: false
@@ -1036,6 +1825,27 @@ components:
       required:
       - mobile
       - purpose
+    Channel:
+      type: string
+      enum:
+      - EMAIL
+      - SMS
+      - WHATSAPP
+    Correction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        replacement:
+          $ref: '#/components/schemas/EntryInput'
+      required:
+      - reason
+      - replacement
+      description: Reverse once and replace atomically. Preserve original due date
+        unless changed explicitly in the replacement.
     Credentials:
       type: object
       additionalProperties: false
@@ -1064,6 +1874,43 @@ components:
       required:
       - token
       - sandbox
+    Customer:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        profile:
+          $ref: '#/components/schemas/Profile'
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+        archived:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - profile
+      - accounts
+      - archived
+      - version
+    CustomerInput:
+      type: object
+      additionalProperties: false
+      properties:
+        profile:
+          $ref: '#/components/schemas/Profile'
+        account:
+          $ref: '#/components/schemas/AccountSettings'
+        confirmDuplicate:
+          type: boolean
+      required:
+      - profile
+      - account
     Device:
       type: object
       additionalProperties: false
@@ -1111,6 +1958,193 @@ components:
           format: email
       required:
       - email
+    Entry:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        postingId:
+          type: string
+          format: uuid
+        sequence:
+          $ref: '#/components/schemas/NonNegative'
+        type:
+          type: string
+          enum:
+          - YOU_GAVE
+          - YOU_GOT
+          - BOUGHT_ON_CREDIT
+          - YOU_PAID
+          - OPENING
+          - DISCOUNT
+          - WRITE_OFF
+          - REVERSAL
+        deltaPaise:
+          $ref: '#/components/schemas/Total'
+        entryDate:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+        actor:
+          type: string
+          minLength: 1
+        originalEntryId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+        dueDate:
+          type: string
+          format: date
+        note:
+          type: string
+          minLength: 1
+        reference:
+          type: string
+          minLength: 1
+        runningBalancePaise:
+          $ref: '#/components/schemas/Total'
+        paymentMode:
+          $ref: '#/components/schemas/Mode'
+        reversed:
+          type: boolean
+      required:
+      - id
+      - accountId
+      - postingId
+      - sequence
+      - type
+      - deltaPaise
+      - entryDate
+      - createdAt
+      - actor
+      - runningBalancePaise
+      - reversed
+    EntryInput:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          $ref: '#/components/schemas/PostingKind'
+        amountPaise:
+          $ref: '#/components/schemas/Paise'
+        entryDate:
+          type: string
+          format: date
+        openingDirection:
+          type: string
+          enum:
+          - DUE
+          - ADVANCE
+        dueDate:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 2000
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 150
+        allocationMode:
+          type: string
+          enum:
+          - FIFO
+          - MANUAL
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllocationInput'
+        acknowledgeLimitWarning:
+          type: boolean
+        paymentMode:
+          $ref: '#/components/schemas/Mode'
+      required:
+      - type
+      - amountPaise
+      - entryDate
+      description: Server validates account kind and derives sign. OPENING requires
+        direction. Settlement requires mode, with FIFO by default. Manual allocation
+        requires unique open dues, positive sums, no overflow and oldest-first handling
+        of the remainder. No client-generated reversal, gateway receipt or refund
+        is accepted.
+      examples:
+      - type: YOU_GOT
+        amountPaise: '90000'
+        entryDate: '2026-12-14'
+        allocationMode: FIFO
+        paymentMode: CASH
+      - type: YOU_GAVE
+        amountPaise: '80000'
+        entryDate: '2026-12-11'
+        dueDate: '2026-12-20'
+      allOf:
+      - if:
+          properties:
+            type:
+              const: OPENING
+        then:
+          required:
+          - openingDirection
+        else:
+          not:
+            required:
+            - openingDirection
+      - if:
+          properties:
+            type:
+              enum:
+              - YOU_GOT
+              - YOU_PAID
+        then:
+          required:
+          - paymentMode
+      - if:
+          required:
+          - allocationMode
+          properties:
+            allocationMode:
+              const: MANUAL
+        then:
+          required:
+          - allocations
+          properties:
+            allocations:
+              minItems: 1
+        else:
+          not:
+            required:
+            - allocations
+    EntryPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+        nextCursor:
+          type: string
+          minLength: 1
+        summary:
+          $ref: '#/components/schemas/Summary'
+        snapshot:
+          type: string
+          minLength: 1
+      required:
+      - items
+      - summary
+      - snapshot
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
     FieldIssue:
       type: object
       additionalProperties: false
@@ -1124,6 +2158,17 @@ components:
       required:
       - field
       - code
+    Flags:
+      type: object
+      additionalProperties: false
+      properties:
+        favourite:
+          type: boolean
+        pinned:
+          type: boolean
+      required:
+      - favourite
+      - pinned
     Grant:
       type: string
       enum:
@@ -1206,6 +2251,24 @@ components:
       - items
       description: The cursor is omitted on the final page. Any summary covers the
         entire authorised filter.
+    Mode:
+      type: string
+      enum:
+      - CASH
+      - UPI
+      - BANK
+      - CHEQUE
+      - OTHER
+    NonNegative:
+      type: string
+      pattern: ^(0|[1-9][0-9]*)$
+    Paise:
+      type: string
+      pattern: ^[1-9][0-9]{0,18}$
+      description: Exact positive paise, maximum 9223372036854775807. Spring enforces
+        the upper bound before writes.
+      examples:
+      - '90000'
     Phone:
       type: string
       pattern: ^\+[1-9][0-9]{7,14}$
@@ -1220,6 +2283,46 @@ components:
           writeOnly: true
       required:
       - pin
+    Posting:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Allocation'
+        balance:
+          $ref: '#/components/schemas/Balance'
+        advancePaise:
+          $ref: '#/components/schemas/NonNegative'
+        appliedPaise:
+          $ref: '#/components/schemas/NonNegative'
+      required:
+      - id
+      - entries
+      - allocations
+      - balance
+      - advancePaise
+      - appliedPaise
+      description: One atomic posting group. A replay returns the original committed
+        result, subject to fresh authorisation.
+    PostingKind:
+      type: string
+      enum:
+      - YOU_GAVE
+      - YOU_GOT
+      - BOUGHT_ON_CREDIT
+      - YOU_PAID
+      - OPENING
+      - DISCOUNT
+      - WRITE_OFF
     Preferences:
       type: object
       additionalProperties: false
@@ -1272,6 +2375,21 @@ components:
       - dateFormat
       - home
       - cardOrder
+    Preset:
+      type: string
+      enum:
+      - TODAY
+      - YESTERDAY
+      - LAST_7_DAYS
+      - LAST_30_DAYS
+      - THIS_MONTH
+      - LAST_MONTH
+      - LAST_3_MONTHS
+      - LAST_6_MONTHS
+      - LAST_10_MONTHS
+      - LAST_12_MONTHS
+      - FINANCIAL_YEAR
+      - CUSTOM
     Problem:
       type: object
       additionalProperties: false
@@ -1316,6 +2434,57 @@ components:
         code: IDEMPOTENCY_KEY_REUSED
         traceId: request-7a21
         detail: This key was already used for a different request.
+    Profile:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+        mobile:
+          $ref: '#/components/schemas/Phone'
+        alternateMobile:
+          $ref: '#/components/schemas/Phone'
+        email:
+          type: string
+          format: email
+        address:
+          type: string
+          minLength: 1
+        gstin:
+          type: string
+          minLength: 1
+        notes:
+          type: string
+          minLength: 1
+        preferredLanguage:
+          $ref: '#/components/schemas/Language'
+        preferredChannel:
+          $ref: '#/components/schemas/Channel'
+        remindersAllowed:
+          type: boolean
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 25
+      required:
+      - name
+      - mobile
+    Reason:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        entryDate:
+          type: string
+          format: date
+      required:
+      - reason
     Reset:
       type: object
       additionalProperties: false
@@ -1367,6 +2536,39 @@ components:
       description: Renew a password session for sensitive changes. Passkeys use their
         verification flow. Mobile-only users must verify a fresh OTP bound to the
         current authenticated user.
+    Summary:
+      type: object
+      additionalProperties: false
+      properties:
+        openingPaise:
+          $ref: '#/components/schemas/Total'
+        givenPaise:
+          $ref: '#/components/schemas/NonNegative'
+        gotPaise:
+          $ref: '#/components/schemas/NonNegative'
+        adjustmentsPaise:
+          $ref: '#/components/schemas/Total'
+        excludedNetPaise:
+          $ref: '#/components/schemas/Total'
+        closingPaise:
+          $ref: '#/components/schemas/Total'
+      required:
+      - openingPaise
+      - givenPaise
+      - gotPaise
+      - adjustmentsPaise
+      - excludedNetPaise
+      - closingPaise
+      description: For one account kind, opening + given − got + adjustments + excluded
+        net = closing. Supplier labels mean credit purchases and payments. Never net
+        customer and supplier balances in business totals.
+      examples:
+      - openingPaise: '130000'
+        givenPaise: '75000'
+        gotPaise: '130000'
+        adjustmentsPaise: '-45000'
+        excludedNetPaise: '0'
+        closingPaise: '30000'
     Token:
       type: object
       additionalProperties: false
@@ -1377,6 +2579,10 @@ components:
           writeOnly: true
       required:
       - token
+    Total:
+      type: string
+      pattern: ^(0|-?[1-9][0-9]*)$
+      description: Exact signed integer paise. Never a JSON floating point number.
     User:
       type: object
       additionalProperties: false

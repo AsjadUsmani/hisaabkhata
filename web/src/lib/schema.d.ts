@@ -450,10 +450,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/businesses/{businessId}/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search customers and suppliers with scoped balances
+         * @description Redact query text from logs. Never include unauthorised business totals. Opaque cursors preserve scope and snapshot. Filter phone and note fragments in a redacted request. The application UI does not persist q in the URL.
+         */
+        get: operations["listAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register a person with a first customer or supplier account */
+        post: operations["createCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/customers/{customerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the permitted profile and accounts */
+        get: operations["getCustomer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update the profile section */
+        patch: operations["updateCustomer"];
+        trace?: never;
+    };
+    "/businesses/{businessId}/customers/{customerId}/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a distinct supplier or customer ledger */
+        post: operations["addAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read account terms and balance
+         * @description Restrict member-specific pin state and ledger totals to the current permissions.
+         */
+        get: operations["getAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set credit limits and terms without changing account kind */
+        patch: operations["updateTerms"];
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pin or favourite an account for this member */
+        post: operations["setAccountFlags"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record one financial command
+         * @description Lock the balance, authorise, validate limits, allocate and commit ledger, projection, audit, result and outbox together. Retry with the same Idempotency-Key. A mismatched replay returns 409.
+         */
+        post: operations["createEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/entries/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read entry details and correction links */
+        get: operations["getEntry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/entries/{entryId}/reversals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Append an equal and opposite entry with reason */
+        post: operations["reverseEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/entries/{entryId}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse then replace in one transaction */
+        post: operations["correctEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a statement with running balances and full filtered totals */
+        get: operations["getStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Account: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            customerId: string;
+            displayName: string;
+            settings: components["schemas"]["AccountSettings"];
+            balance: components["schemas"]["Balance"];
+            /** Format: date */
+            oldestDue?: string;
+            /** Format: date-time */
+            lastActivity?: string;
+            pinned: boolean;
+            favourite: boolean;
+            version: number;
+        };
+        /** @enum {string} */
+        AccountKind: "CUSTOMER" | "SUPPLIER";
+        /** @description Permission-gated totals for all matching accounts, separated by direction and kind. */
+        AccountPage: {
+            items: components["schemas"]["Account"][];
+            nextCursor?: string;
+            totals?: components["schemas"]["BalanceTotals"];
+        };
+        /** @description Once created, the account kind cannot change. A person may have one account of each kind. */
+        AccountSettings: {
+            kind: components["schemas"]["AccountKind"];
+            creditLimitPaise?: components["schemas"]["NonNegative"];
+            /** @enum {string} */
+            limitAction?: "WARN" | "BLOCK";
+            termDays?: number;
+        };
+        Allocation: {
+            /** Format: uuid */
+            settlementEntryId: string;
+            /** Format: uuid */
+            dueEntryId: string;
+            amountPaise: components["schemas"]["Paise"];
+            /** @enum {string} */
+            action: "APPLY" | "RELEASE";
+        };
+        AllocationInput: {
+            /** Format: uuid */
+            dueEntryId: string;
+            amountPaise: components["schemas"]["Paise"];
+        };
         Audit: {
             /** Format: uuid */
             id: string;
@@ -470,6 +714,19 @@ export interface components {
         AuditPage: {
             items: components["schemas"]["Audit"][];
             nextCursor?: string;
+        };
+        Balance: {
+            signedPaise: components["schemas"]["Total"];
+            /** @enum {string} */
+            state: "DUE" | "ADVANCE" | "SETTLED";
+            /** Format: date-time */
+            asOf: string;
+        };
+        BalanceTotals: {
+            receivePaise: components["schemas"]["NonNegative"];
+            payPaise: components["schemas"]["NonNegative"];
+            customerAdvancePaise: components["schemas"]["NonNegative"];
+            supplierAdvancePaise: components["schemas"]["NonNegative"];
         };
         Business: {
             /** Format: uuid */
@@ -512,6 +769,13 @@ export interface components {
             /** @enum {string} */
             purpose: "SIGN_IN" | "SIGN_UP";
         };
+        /** @enum {string} */
+        Channel: "EMAIL" | "SMS" | "WHATSAPP";
+        /** @description Reverse once and replace atomically. Preserve original due date unless changed explicitly in the replacement. */
+        Correction: {
+            reason: string;
+            replacement: components["schemas"]["EntryInput"];
+        };
         Credentials: {
             /** Format: email */
             email: string;
@@ -521,6 +785,19 @@ export interface components {
         CsrfToken: {
             token: string;
             sandbox: boolean;
+        };
+        Customer: {
+            /** Format: uuid */
+            id: string;
+            profile: components["schemas"]["Profile"];
+            accounts: components["schemas"]["Account"][];
+            archived: boolean;
+            version: number;
+        };
+        CustomerInput: {
+            profile: components["schemas"]["Profile"];
+            account: components["schemas"]["AccountSettings"];
+            confirmDuplicate?: boolean;
         };
         Device: {
             /** Format: uuid */
@@ -540,9 +817,80 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        Entry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            /** Format: uuid */
+            postingId: string;
+            sequence: components["schemas"]["NonNegative"];
+            /** @enum {string} */
+            type: "YOU_GAVE" | "YOU_GOT" | "BOUGHT_ON_CREDIT" | "YOU_PAID" | "OPENING" | "DISCOUNT" | "WRITE_OFF" | "REVERSAL";
+            deltaPaise: components["schemas"]["Total"];
+            /** Format: date */
+            entryDate: string;
+            /** Format: date-time */
+            createdAt: string;
+            actor: string;
+            /** Format: uuid */
+            originalEntryId?: string;
+            reason?: string;
+            /** Format: date */
+            dueDate?: string;
+            note?: string;
+            reference?: string;
+            runningBalancePaise: components["schemas"]["Total"];
+            paymentMode?: components["schemas"]["Mode"];
+            reversed: boolean;
+        };
+        /**
+         * @description Server validates account kind and derives sign. OPENING requires direction. Settlement requires mode, with FIFO by default. Manual allocation requires unique open dues, positive sums, no overflow and oldest-first handling of the remainder. No client-generated reversal, gateway receipt or refund is accepted.
+         * @example {
+         *       "type": "YOU_GOT",
+         *       "amountPaise": "90000",
+         *       "entryDate": "2026-12-14",
+         *       "allocationMode": "FIFO",
+         *       "paymentMode": "CASH"
+         *     }
+         * @example {
+         *       "type": "YOU_GAVE",
+         *       "amountPaise": "80000",
+         *       "entryDate": "2026-12-11",
+         *       "dueDate": "2026-12-20"
+         *     }
+         */
+        EntryInput: {
+            type: components["schemas"]["PostingKind"];
+            amountPaise: components["schemas"]["Paise"];
+            /** Format: date */
+            entryDate: string;
+            /** @enum {string} */
+            openingDirection?: "DUE" | "ADVANCE";
+            /** Format: date */
+            dueDate?: string;
+            note?: string;
+            reference?: string;
+            /** @enum {string} */
+            allocationMode?: "FIFO" | "MANUAL";
+            allocations?: components["schemas"]["AllocationInput"][];
+            acknowledgeLimitWarning?: boolean;
+            paymentMode?: components["schemas"]["Mode"];
+        } & (unknown & unknown & unknown);
+        /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
+        EntryPage: {
+            items: components["schemas"]["Entry"][];
+            nextCursor?: string;
+            summary: components["schemas"]["Summary"];
+            snapshot: string;
+        };
         FieldIssue: {
             field: string;
             code: string;
+        };
+        Flags: {
+            favourite: boolean;
+            pinned: boolean;
         };
         /** @enum {string} */
         Grant: "VIEW_TOTALS" | "EXPORT" | "REVERSE_ENTRIES" | "MANAGE_REMINDERS";
@@ -570,11 +918,31 @@ export interface components {
             items: components["schemas"]["Member"][];
             nextCursor?: string;
         };
+        /** @enum {string} */
+        Mode: "CASH" | "UPI" | "BANK" | "CHEQUE" | "OTHER";
+        NonNegative: string;
+        /**
+         * @description Exact positive paise, maximum 9223372036854775807. Spring enforces the upper bound before writes.
+         * @example 90000
+         */
+        Paise: string;
         /** @description Normalised phone number with country code. */
         Phone: string;
         Pin: {
             pin: string;
         };
+        /** @description One atomic posting group. A replay returns the original committed result, subject to fresh authorisation. */
+        Posting: {
+            /** Format: uuid */
+            id: string;
+            entries: components["schemas"]["Entry"][];
+            allocations: components["schemas"]["Allocation"][];
+            balance: components["schemas"]["Balance"];
+            advancePaise: components["schemas"]["NonNegative"];
+            appliedPaise: components["schemas"]["NonNegative"];
+        };
+        /** @enum {string} */
+        PostingKind: "YOU_GAVE" | "YOU_GOT" | "BOUGHT_ON_CREDIT" | "YOU_PAID" | "OPENING" | "DISCOUNT" | "WRITE_OFF";
         Preferences: {
             /** @enum {string} */
             theme: "LIGHT" | "DARK" | "SYSTEM";
@@ -590,6 +958,8 @@ export interface components {
             home: "KHATA" | "REMINDERS" | "REPORTS" | "MORE";
             cardOrder: string[];
         };
+        /** @enum {string} */
+        Preset: "TODAY" | "YESTERDAY" | "LAST_7_DAYS" | "LAST_30_DAYS" | "THIS_MONTH" | "LAST_MONTH" | "LAST_3_MONTHS" | "LAST_6_MONTHS" | "LAST_10_MONTHS" | "LAST_12_MONTHS" | "FINANCIAL_YEAR" | "CUSTOM";
         /**
          * @description Safe RFC 9457 problem details. Do not echo secrets or private data.
          * @example {
@@ -611,6 +981,25 @@ export interface components {
             instance?: string;
             errors?: components["schemas"]["FieldIssue"][];
         };
+        Profile: {
+            name: string;
+            mobile: components["schemas"]["Phone"];
+            alternateMobile?: components["schemas"]["Phone"];
+            /** Format: email */
+            email?: string;
+            address?: string;
+            gstin?: string;
+            notes?: string;
+            preferredLanguage?: components["schemas"]["Language"];
+            preferredChannel?: components["schemas"]["Channel"];
+            remindersAllowed?: boolean;
+            tags?: string[];
+        };
+        Reason: {
+            reason: string;
+            /** Format: date */
+            entryDate?: string;
+        };
         Reset: {
             token: string;
             /** Format: password */
@@ -631,9 +1020,30 @@ export interface components {
             /** Format: password */
             password: string;
         };
+        /**
+         * @description For one account kind, opening + given − got + adjustments + excluded net = closing. Supplier labels mean credit purchases and payments. Never net customer and supplier balances in business totals.
+         * @example {
+         *       "openingPaise": "130000",
+         *       "givenPaise": "75000",
+         *       "gotPaise": "130000",
+         *       "adjustmentsPaise": "-45000",
+         *       "excludedNetPaise": "0",
+         *       "closingPaise": "30000"
+         *     }
+         */
+        Summary: {
+            openingPaise: components["schemas"]["Total"];
+            givenPaise: components["schemas"]["NonNegative"];
+            gotPaise: components["schemas"]["NonNegative"];
+            adjustmentsPaise: components["schemas"]["Total"];
+            excludedNetPaise: components["schemas"]["Total"];
+            closingPaise: components["schemas"]["Total"];
+        };
         Token: {
             token: string;
         };
+        /** @description Exact signed integer paise. Never a JSON floating point number. */
+        Total: string;
         User: {
             /** Format: uuid */
             id: string;
@@ -1524,6 +1934,426 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    listAccounts: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                cursor?: components["parameters"]["Cursor"];
+                status?: "DUE" | "ADVANCE" | "SETTLED" | "OVERDUE";
+                minPaise?: components["schemas"]["NonNegative"];
+                maxPaise?: components["schemas"]["NonNegative"];
+                kind?: components["schemas"]["AccountKind"];
+                sort?: "HIGHEST_DUE" | "OLDEST_DUE" | "RECENT" | "NAME";
+                q?: string;
+                archived?: boolean;
+                tag?: string;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPage"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    createCustomer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerInput"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    updateCustomer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Profile"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    addAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountSettings"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    updateTerms: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    setAccountFlags: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Flags"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Flags"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    createEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryInput"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Posting"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                accountId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    reverseEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Posting"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    correctEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Correction"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Posting"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getStatement: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                cursor?: components["parameters"]["Cursor"];
+                preset?: components["schemas"]["Preset"];
+                from?: string;
+                to?: string;
+                staffId?: string;
+                snapshot?: string;
+                mode?: components["schemas"]["Mode"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryPage"];
+                };
             };
             429: components["responses"]["Throttled"];
             default: components["responses"]["Failure"];
