@@ -14,3 +14,8 @@
 **/*.pem
 **/*.key
 **/.DS_Store
+
+web/desktop.png
+web/phone.png
+web/next-env.d.ts
+!.env.example

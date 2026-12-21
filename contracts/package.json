@@ -1,0 +1,1 @@
+{"name":"hd-contracts","private":true,"packageManager":"pnpm@12.30.1","scripts":{"generate":"openapi-typescript api.yaml -o ../web/src/lib/schema.d.ts"},"devDependencies":{"openapi-typescript":"7.13.0","typescript":"5.9.3"}}
