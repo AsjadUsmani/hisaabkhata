@@ -2,6 +2,7 @@ import "@fontsource-variable/noto-sans";
 import "@fontsource-variable/noto-sans-devanagari";
 import "./tokens.css";
 import "./globals.css";
+import "./khata.css";
 import type { ReactNode } from "react";
 
 export const metadata = {

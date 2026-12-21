@@ -1,4 +1,5 @@
 "use client";
+import { Khata } from "./khata/Khata";
 import { Passkey } from "./Passkey";
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +9,6 @@ import {
   ArrowLeft,
   Store,
   LockKeyhole,
-  Settings,
 } from "lucide-react";
 import { api, check, command, explain, type Models } from "@/lib/api";
 import { Alert, Button, Field, Loading, useTask } from "@/components/ui";
@@ -21,9 +21,9 @@ export function Businesses({
   onExit: () => void;
   onLock: () => void;
 }) {
-  const [screen, go] = useState<"list" | "new" | "security" | "profile">(
-    "list",
-  );
+  const [screen, go] = useState<
+    "home" | "list" | "new" | "security" | "profile"
+  >("home");
   const [current, select] = useState<Business>();
   const cache = useQueryClient();
   const list = useInfiniteQuery({
@@ -49,8 +49,33 @@ export function Businesses({
         <Button onClick={() => list.refetch()}>Retry</Button>
       </section>
     );
+  const active =
+    items.find((x) => x.id === current?.id) ??
+    (items.length === 1 ? items[0] : undefined);
+  if (screen === "home" && active)
+    return (
+      <Khata
+        key={active.id}
+        business={active}
+        back={() => go("list")}
+        profile={() => {
+          select(active);
+          go("profile");
+        }}
+        security={() => {
+          select(active);
+          go("security");
+        }}
+      />
+    );
   if (screen === "security")
-    return <Security onExit={onExit} onLock={onLock} back={() => go("list")} />;
+    return (
+      <Security
+        onExit={onExit}
+        onLock={onLock}
+        back={() => go(current ? "home" : "list")}
+      />
+    );
   if (screen === "new" || screen === "profile")
     return (
       <Profile
@@ -59,7 +84,7 @@ export function Businesses({
         onSaved={async (b) => {
           await cache.invalidateQueries({ queryKey: ["businesses"] });
           select(b);
-          go("list");
+          go("home");
         }}
       />
     );
@@ -81,7 +106,7 @@ export function Businesses({
           key={b.id}
           onClick={() => {
             select(b);
-            go("profile");
+            go("home");
           }}
         >
           <Store size={24} />
@@ -91,11 +116,7 @@ export function Businesses({
               {b.profile.type} · {b.role.toLowerCase()}
             </small>
           </div>
-          {b.role === "OWNER" ? (
-            <Settings size={20} />
-          ) : (
-            <ChevronRight size={20} />
-          )}
+          <ChevronRight size={20} />
         </button>
       ))}
       {list.hasNextPage && (

@@ -1,0 +1,422 @@
+.frame:has(.book) .topbar {
+  margin-bottom: 20px;
+}
+.book {
+  font-variant-numeric: tabular-nums;
+}
+.book h2,
+.book strong,
+.book .amount,
+.book dd,
+.book .entryInfo,
+.book small {
+  overflow-wrap: anywhere;
+}
+.bookNav {
+  margin-bottom: 24px;
+}
+.bookNav h2 {
+  font-size: 1.45rem;
+}
+.bookNav .row,
+.tools {
+  gap: 0;
+}
+.bookNav .btn,
+.tools .btn {
+  padding-inline: 12px;
+}
+.bookPages {
+  display: grid;
+  grid-template-columns: minmax(320px, 39%) minmax(0, 1fr);
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  min-height: 65vh;
+}
+.contacts,
+.ledger {
+  min-width: 0;
+  padding: 24px;
+}
+.contacts {
+  border-right: 1px solid var(--rule);
+}
+.contacts > .spread {
+  margin-bottom: 20px;
+}
+.searchBox,
+.currency {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  padding-inline: 14px;
+}
+.searchBox input,
+.currency input {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  background: transparent;
+}
+.searchBox input:focus,
+.currency input:focus {
+  outline: none;
+}
+.searchBox:focus-within,
+.currency:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.filterBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 8px 0 12px;
+  color: var(--brand);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.filterBar select {
+  min-height: 44px;
+  max-width: 48%;
+  min-width: 0;
+  flex: auto;
+  text-overflow: ellipsis;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+.filterBar select option {
+  color: var(--ink);
+  background: var(--surface);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.totals {
+  background: var(--tint);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  color: var(--faint);
+}
+.totals span {
+  text-align: right;
+}
+.totals strong {
+  display: block;
+  font-size: 1.25rem;
+}
+.person {
+  width: 100%;
+  padding: 16px 8px;
+}
+.person[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--brand);
+  background: var(--tint);
+  padding-left: 16px;
+}
+.person svg {
+  display: inline;
+  margin-right: 6px;
+}
+.amount {
+  text-align: right;
+  font-weight: 680;
+  max-width: 60%;
+  font-size: 1.1rem;
+}
+.amount small,
+.running {
+  display: block;
+  color: inherit;
+}
+.received {
+  color: var(--got);
+}
+.empty {
+  padding: 40px 12px;
+  text-align: center;
+  margin: auto;
+}
+.empty p {
+  max-width: 34ch;
+  margin: 8px auto 16px;
+}
+.choose {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100%;
+  min-height: 300px;
+}
+.choose svg {
+  margin-bottom: 16px;
+  color: var(--brand);
+}
+.statement {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  min-width: 0;
+}
+.statement > .spread > .btn {
+  padding-inline: 6px;
+}
+.accountHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 16px;
+  justify-content: space-between;
+  margin: 16px 0;
+}
+.accountHeader h2 {
+  font-size: 1.45rem;
+  line-height: 1.4;
+}
+.accountHeader .amount {
+  max-width: 100%;
+  margin-left: auto;
+  font-size: var(--money);
+  line-height: 1.3;
+}
+.dueDate {
+  text-align: right;
+  font-size: 0.9rem;
+  margin: 0 0 8px;
+}
+.summary {
+  border-block: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.summary dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.summary dl > div {
+  text-align: right;
+}
+.summary dt {
+  color: var(--faint);
+  font-size: 0.875rem;
+}
+.summary dd {
+  font-weight: 650;
+}
+.summary small {
+  display: block;
+  text-align: right;
+  margin-top: 8px;
+}
+.day {
+  margin-top: 20px;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  color: var(--faint);
+}
+details > summary {
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--brand);
+  padding-block: 12px;
+  font-weight: 600;
+}
+.movement {
+  border-bottom: 1px solid var(--rule);
+}
+.movement > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  color: var(--ink);
+  list-style: none;
+  font-weight: 470;
+}
+.movement > summary:hover {
+  background: var(--tint);
+}
+.movement > summary strong {
+  font-size: 1.05rem;
+}
+.movement > summary::-webkit-details-marker {
+  display: none;
+}
+.movement .running {
+  color: var(--faint);
+}
+.oneLine {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.entryInfo {
+  padding: 8px 16px;
+  border-left: 3px solid var(--brand);
+  margin-bottom: 16px;
+}
+.entryInfo p {
+  margin: 0 0 8px;
+}
+.entryInfo .row {
+  margin-top: 12px;
+  gap: 4px;
+}
+.adjust {
+  margin: 12px 0;
+}
+.fixedActions,
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+  margin-top: auto;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+}
+.fixedActions .btn,
+.saveBar .btn {
+  min-height: 54px;
+  font-size: 1.05rem;
+}
+.outBtn,
+.inBtn {
+  color: #fff;
+  padding: 10px 8px;
+}
+.outBtn {
+  background: #a42d2d;
+}
+.inBtn {
+  background: #126345;
+}
+.saved {
+  color: var(--got);
+  background: var(--tint);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+}
+.editor {
+  max-width: 470px;
+  margin: auto;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.currency {
+  font-size: 2rem;
+  font-weight: 650;
+  padding: 6px 16px;
+}
+.currency input {
+  text-align: right;
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.keypad button {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  min-height: 48px;
+  border-radius: var(--radius);
+  font-size: 1.3rem;
+  font-weight: 550;
+}
+.keypad button:active {
+  color: var(--onBrand);
+  background: var(--brand);
+}
+.field input[type="date"] {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 940px) {
+  .contacts,
+  .ledger {
+    padding: 16px;
+  }
+  .summary dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 780px) {
+  .frame:has(.book) {
+    padding: 0 12px 28px;
+  }
+  .frame:has(.book) .topbar {
+    margin-bottom: 12px;
+  }
+  .bookNav {
+    gap: 4px;
+    margin: 0 4px 12px;
+  }
+  .bookNav .btn {
+    padding-inline: 9px;
+  }
+  .bookPages {
+    display: block;
+    min-height: 0;
+  }
+  .ledger,
+  .hasSelection .contacts {
+    display: none;
+  }
+  .hasSelection .ledger {
+    display: block;
+  }
+  .contacts {
+    border-right: none;
+  }
+  .hasSelection .statement {
+    min-height: calc(100dvh - 136px);
+  }
+  .book:has(.hasSelection) .bookNav {
+    display: none;
+  }
+  .book:has(.editor) .bookNav {
+    display: none;
+  }
+  .accountHeader {
+    margin: 8px 0;
+  }
+  .statement .spread {
+    gap: 4px;
+  }
+  .tools .btn {
+    padding-inline: 12px;
+  }
+  .summary dl {
+    column-gap: 20px;
+  }
+  .ledger,
+  .contacts {
+    padding: 14px;
+  }
+  .ledger {
+    padding-bottom: 0;
+  }
+  .filterBar {
+    gap: 6px;
+  }
+  .fixedActions .btn {
+    font-size: 1rem;
+    gap: 4px;
+  }
+  .fixedActions {
+    gap: 8px;
+  }
+  .fixedActions svg {
+    flex-shrink: 0;
+  }
+}

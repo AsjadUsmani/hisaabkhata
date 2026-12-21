@@ -18,6 +18,18 @@ export const command = (key = crypto.randomUUID()) => ({
   header: { "Idempotency-Key": key },
 });
 const messages: Record<string, string> = {
+  DUPLICATE_PHONE: "That mobile number is already in this business.",
+  INVALID_AMOUNT: "Enter a positive amount with up to two decimal places.",
+  INVALID_ENTRY: "Check the amount, dates and payment details.",
+  LIMIT_BLOCKED: "This entry would exceed the credit limit.",
+  LIMIT_WARNING:
+    "This entry will put the account above its credit limit. Confirm to continue.",
+  BALANCE_OVERFLOW: "This amount would exceed the supported balance.",
+  ALLOCATION_CONFLICT:
+    "This payment no longer fits the open amount on that entry. Review the ledger and try again.",
+  ALREADY_REVERSED: "That entry was already reversed. Refresh the ledger.",
+  IDEMPOTENCY_KEY_REUSED:
+    "This request was already used for another entry. Review the ledger before retrying.",
   REAUTHENTICATE: "Sign out and sign in again to register a passkey.",
   PASSKEY_INVALID: "The passkey could not be verified.",
   INVALID_CREDENTIALS: "The email or password didn’t match. Try again.",

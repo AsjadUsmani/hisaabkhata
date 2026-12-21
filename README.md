@@ -4,12 +4,14 @@ A mobile-first digital khata for Indian small businesses. Project author — **A
 
 This branch is a development build. Use test data only. Account registration, local OTP and email verification, recovery, business creation, profile changes, device management and PIN or passkey locking run against Spring Boot and PostgreSQL. Verification codes are written to a private local directory. Nothing is sent to a real mobile number or email address.
 
+The khata supports customer and supplier accounts, search, integer paise, credit limits, FIFO and manual allocation, date filters and immutable history. A payment entered here is a manual bookkeeping record. The app does not verify that money reached your bank. See [ledger rules and checks](docs/khata.md).
+
 ## Start locally with Docker Desktop
 
 Install Git and Docker Desktop with Linux containers and Compose. From a new directory, run the following in **Windows PowerShell**.
 
 ```powershell
-git clone --branch feat/01-foundation https://github.com/AsjadUsmani/hisaabkhata.git
+git clone --branch feat/02-khata https://github.com/AsjadUsmani/hisaabkhata.git
 Set-Location hisaabkhata
 powershell -NoProfile -ExecutionPolicy Bypass -File .\infra\setup.ps1
 docker compose config --quiet
@@ -19,7 +21,7 @@ docker compose up --build
 On **Linux or macOS**, run the following instead.
 
 ```sh
-git clone --branch feat/01-foundation https://github.com/AsjadUsmani/hisaabkhata.git
+git clone --branch feat/02-khata https://github.com/AsjadUsmani/hisaabkhata.git
 cd hisaabkhata
 sh infra/setup.sh
 docker compose config --quiet
@@ -32,6 +34,11 @@ Run setup just once. It generates local secrets in `.env` and creates `.sandbox`
 2. Choose **Create account**. Enter a test email and a unique password of at least 12 characters. Alternatively choose Mobile and use a test number.
 3. The form shows the challenge filename. Read the matching `.sandbox/<challenge-id>.txt` in your checkout. Paste its contents within five minutes. Use the same procedure for password recovery. Tokens expire and are single-use. Remove old files after testing.
 4. Choose **Add business**. Provide a name and type. The UPI ID is optional. Use the business list to open profiles and switch between them. Security lets you set a six-digit device PIN, lock the session, review devices or sign out everywhere. On supported browsers you can register a passkey in Security and use it for sign-in and unlock. Use localhost consistently, since passkeys are tied to the site.
+
+5. Select **Add account**, choose Customer or Supplier and enter a name and mobile number. **More details** includes credit terms and tags. Select **You gave** to record credit and **You got** for a receipt. A supplier account shows **Bought on credit** and **You paid**.
+6. Open an entry to correct it or reverse it with a reason. To settle a specific bill, open its credit and choose **Apply payment here**. To settle the oldest credit first, use **You got**. Use the filter above the history to check opening and closing balances.
+
+Already running the foundation locally? Keep your existing .env and volume, fetch the new branch with `git fetch origin`, switch with `git switch feat/02-khata` and run `docker compose up --build`. Flyway applies the new migration on startup. Use a fresh clone if your checkout contains local edits.
 
 Run `docker compose logs -f server` to monitor startup. Use `docker compose down` to stop, and `docker compose up` to restart with the same data. **Destructive reset** — `docker compose down --volumes` permanently deletes the local database. Use only on a disposable development instance. Changing passwords in an existing .env does not change PostgreSQL roles in a previously created volume.
 
