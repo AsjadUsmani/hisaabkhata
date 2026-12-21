@@ -293,6 +293,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/passkeys/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request WebAuthn options */
+        post: operations["beginWebAuthn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/passkeys/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify the browser credential and bind or renew a session */
+        post: operations["finishWebAuthn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/businesses": {
         parameters: {
             query?: never;
@@ -329,6 +363,24 @@ export interface paths {
         patch: operations["updateBusiness"];
         trace?: never;
     };
+    "/businesses/{businessId}/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read personal display preferences */
+        get: operations["getPreferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save personal display preferences */
+        patch: operations["updatePreferences"];
+        trace?: never;
+    };
     "/businesses/{businessId}/audit": {
         parameters: {
             query?: never;
@@ -340,6 +392,58 @@ export interface paths {
         get: operations["listAudit"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List members */
+        get: operations["listMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get member permissions */
+        get: operations["getMember"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change role, grants or suspension state */
+        patch: operations["changeMember"];
+        trace?: never;
+    };
+    "/auth/step-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverify the account password for a sensitive action */
+        post: operations["reauthenticate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -360,7 +464,7 @@ export interface components {
             objectId?: string;
             /** Format: date-time */
             occurredAt: string;
-            traceId: string;
+            traceId?: string;
         };
         /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
         AuditPage: {
@@ -441,11 +545,50 @@ export interface components {
             code: string;
         };
         /** @enum {string} */
+        Grant: "VIEW_TOTALS" | "EXPORT" | "REVERSE_ENTRIES" | "MANAGE_REMINDERS";
+        /** @enum {string} */
         Language: "en" | "hi" | "mr";
+        Member: {
+            /** Format: uuid */
+            id: string;
+            user: components["schemas"]["User"];
+            role: components["schemas"]["Role"];
+            grants: components["schemas"]["Grant"][];
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED" | "REMOVED";
+            version: number;
+        };
+        MemberEdit: {
+            /** @enum {string} */
+            role: "MANAGER" | "STAFF";
+            grants: components["schemas"]["Grant"][];
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED" | "REMOVED";
+        };
+        /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
+        MemberPage: {
+            items: components["schemas"]["Member"][];
+            nextCursor?: string;
+        };
         /** @description Normalised phone number with country code. */
         Phone: string;
         Pin: {
             pin: string;
+        };
+        Preferences: {
+            /** @enum {string} */
+            theme: "LIGHT" | "DARK" | "SYSTEM";
+            /** @enum {string} */
+            accent: "INK" | "TEAL" | "OCHRE";
+            /** @enum {string} */
+            density: "COMFORTABLE" | "COMPACT";
+            largeText: boolean;
+            language: components["schemas"]["Language"];
+            /** @enum {string} */
+            dateFormat: "DD_MM_YYYY" | "DD_MMM_YYYY" | "YYYY_MM_DD";
+            /** @enum {string} */
+            home: "KHATA" | "REMINDERS" | "REPORTS" | "MORE";
+            cardOrder: string[];
         };
         /**
          * @description Safe RFC 9457 problem details. Do not echo secrets or private data.
@@ -483,6 +626,11 @@ export interface components {
             /** Format: uuid */
             deviceId: string;
         };
+        /** @description Renew a password session for sensitive changes. Passkeys use their verification flow. Mobile-only users must verify a fresh OTP bound to the current authenticated user. */
+        StepUpProof: {
+            /** Format: password */
+            password: string;
+        };
         Token: {
             token: string;
         };
@@ -498,6 +646,26 @@ export interface components {
             /** Format: uuid */
             challengeId: string;
             code: string;
+        };
+        /** @description WebAuthn credential JSON. Verify origin, challenge, RP ID, credential and user verification. */
+        WebAuthnFinish: {
+            /** Format: uuid */
+            challengeId: string;
+            credential: {
+                [key: string]: unknown;
+            };
+        };
+        /** @description Browser WebAuthn JSON options, with a single-use, purpose-bound challenge. */
+        WebAuthnOptions: {
+            /** Format: uuid */
+            challengeId: string;
+            options: {
+                [key: string]: unknown;
+            };
+        };
+        WebAuthnStart: {
+            /** @enum {string} */
+            purpose: "REGISTER" | "AUTHENTICATE" | "UNLOCK";
         };
     };
     responses: {
@@ -980,6 +1148,64 @@ export interface operations {
             default: components["responses"]["Failure"];
         };
     };
+    beginWebAuthn: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebAuthnStart"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebAuthnOptions"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    finishWebAuthn: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebAuthnFinish"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedIn"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
     listBusinesses: {
         parameters: {
             query?: {
@@ -1098,6 +1324,67 @@ export interface operations {
             default: components["responses"]["Failure"];
         };
     };
+    getPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    updatePreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Preferences"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
     listAudit: {
         parameters: {
             query?: {
@@ -1119,6 +1406,124 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuditPage"];
                 };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    listMembers: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberPage"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    changeMember: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    reauthenticate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepUpProof"];
+            };
+        };
+        responses: {
+            /** @description Completed without a response body. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             429: components["responses"]["Throttled"];
             default: components["responses"]["Failure"];

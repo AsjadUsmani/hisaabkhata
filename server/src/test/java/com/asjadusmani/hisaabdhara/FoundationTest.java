@@ -193,4 +193,53 @@ class FoundationTest {
     c.post("/auth/unlock", pin, 204);
     c.get("/businesses", 200);
   }
+
+  @Test
+  void ownerCanSuspendStaffButStaffCannotChangeBusinessOrListMemberships() throws Exception {
+    Client a = new Client(), b = new Client();
+    var owner = a.register().get("user").get("id").asString();
+    var staff = b.register().get("user").get("id").asString();
+    String id = a.business(), path = "/businesses/" + id;
+    UUID membership = UUID.randomUUID();
+    try (var c = db.getConnection()) {
+      c.setAutoCommit(false);
+      var bind =
+          c.prepareStatement(
+              "select set_config('hd.business',?,true),set_config('hd.actor',?,true)");
+      bind.setString(1, id);
+      bind.setString(2, owner);
+      bind.execute();
+      var add =
+          c.prepareStatement(
+              "insert into memberships(id,user_id,business_id,role) values(?,?,?,'STAFF')");
+      add.setObject(1, membership);
+      add.setObject(2, UUID.fromString(staff));
+      add.setObject(3, UUID.fromString(id));
+      add.executeUpdate();
+      c.commit();
+    }
+    b.get(path, 200);
+    b.get(path + "/audit", 403);
+    b.get(path + "/members", 403);
+    b.send("PATCH", path, shop, UUID.randomUUID(), 403);
+    var prefs = b.get(path + "/preferences", 200);
+    b.send("PATCH", path + "/preferences", prefs, UUID.randomUUID(), 200);
+    var change = Map.of("role", "STAFF", "status", "SUSPENDED", "grants", List.of());
+    a.send("PATCH", path + "/members/" + membership, change, UUID.randomUUID(), 200);
+    b.get(path, 404);
+    assertTrue(b.get("/businesses", 200).get("items").isEmpty());
+  }
+
+  @Test
+  void passkeyRegistrationRequiresLoginAndRejectsInvalidResponses() throws Exception {
+    Client client = new Client();
+    var request = Map.of("purpose", "REGISTER");
+    client.post("/auth/passkeys/options", request, 403);
+    client.register();
+    var challenge =
+        client.post("/auth/passkeys/options", request, 200).get("challengeId").asString();
+    var response = Map.of("challengeId", challenge, "credential", Map.of("invalid", true));
+    client.post("/auth/passkeys/verify", response, 422);
+    client.post("/auth/passkeys/verify", response, 422);
+  }
 }

@@ -294,4 +294,22 @@ class Accounts {
     if (!encoder.matches(pin.pin(), hash)) throw new Failure(403, "INVALID_PIN");
     sql.sql("update devices set locked=false where id=?").param(a.deviceId()).update();
   }
+
+  record Proof(@NotBlank @Size(max = 128) String password) {}
+
+  @PostMapping("/auth/step-up")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void reauthenticate(@AuthenticationPrincipal Actor actor, @Valid @RequestBody Proof proof) {
+    limit("reauthenticate", actor.id().toString(), 5);
+    var hash =
+        sql.sql("select password_hash from users where id=? and method='EMAIL'")
+            .param(actor.id())
+            .query(String.class)
+            .optional()
+            .orElseThrow(Failure::denied);
+    if (!encoder.matches(proof.password(), hash)) throw Failure.denied();
+    sql.sql("update devices set authenticated_at=now() where user_id=? and id=? and not revoked")
+        .params(actor.id(), actor.deviceId())
+        .update();
+  }
 }

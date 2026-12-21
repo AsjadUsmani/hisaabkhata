@@ -1,4 +1,6 @@
 FROM eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1 AS build
+# Keep Maven Wrapper on its checksum-pinned ZIP distribution.
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY .mvn .mvn
 COPY pom.xml mvnw ./

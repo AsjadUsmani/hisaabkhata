@@ -18,6 +18,8 @@ export const command = (key = crypto.randomUUID()) => ({
   header: { "Idempotency-Key": key },
 });
 const messages: Record<string, string> = {
+  REAUTHENTICATE: "Sign out and sign in again to register a passkey.",
+  PASSKEY_INVALID: "The passkey could not be verified.",
   INVALID_CREDENTIALS: "The email or password didn’t match. Try again.",
   ACCOUNT_REQUIRED: "No account for this number. Create one first.",
   CODE_INVALID_OR_EXPIRED:

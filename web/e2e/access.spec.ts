@@ -6,6 +6,18 @@ import { randomUUID } from "node:crypto";
 test("owner can verify, add a business, save preferences and log back in", async ({
   page,
 }, testInfo) => {
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send("WebAuthn.enable");
+  await devtools.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
   await page.goto("/");
   const byName = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -52,6 +64,11 @@ test("owner can verify, add a business, save preferences and log back in", async
   await fill();
   await byName("Sign in").click();
   await expect(page.getByText("नवीन स्टोअर्स")).toBeVisible();
+  await byName("Security").click();
+  await byName("Add a passkey").click();
+  await expect(page.getByText("Passkey registered.")).toBeVisible();
+  await byName("Sign out").click();
+  await byName("Sign in with a passkey").click();
   await byName("Security").click();
   await page.getByLabel("New six-digit PIN").fill("653049");
   await byName("Set device PIN").click();

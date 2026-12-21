@@ -149,4 +149,14 @@ public class Sessions {
     sql.sql("update refresh_tokens set used_at=now() where digest=?").param(hash).update();
     return issue(t.user(), t.device(), res);
   }
+
+  SignedIn renew(Actor actor, HttpServletResponse response) {
+    sql.sql("update refresh_tokens set used_at=now() where device_id=? and used_at is null")
+        .param(actor.deviceId())
+        .update();
+    sql.sql("update devices set locked=false, authenticated_at=now() where id=?")
+        .param(actor.deviceId())
+        .update();
+    return issue(actor.id(), actor.deviceId(), response);
+  }
 }

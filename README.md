@@ -2,7 +2,7 @@
 
 A mobile-first digital khata for Indian small businesses. Project author — **Asjad Usmani** · <asjadusmani4@gmail.com>.
 
-This branch is a development build. Use test data only. Account registration, local OTP and email verification, recovery, business creation, profile changes, device management and PIN locking run against Spring Boot and PostgreSQL. Verification codes are written to a private local directory. Nothing is sent to a real mobile number or email address.
+This branch is a development build. Use test data only. Account registration, local OTP and email verification, recovery, business creation, profile changes, device management and PIN or passkey locking run against Spring Boot and PostgreSQL. Verification codes are written to a private local directory. Nothing is sent to a real mobile number or email address.
 
 ## Start locally with Docker Desktop
 
@@ -31,7 +31,7 @@ Run setup just once. It generates local secrets in `.env` and creates `.sandbox`
 1. Wait for [API health](http://localhost:8080/actuator/health) to report `UP`. Open [Hisaabdhara](http://localhost:3000) using **localhost**. The configured origin must match exactly.
 2. Choose **Create account**. Enter a test email and a unique password of at least 12 characters. Alternatively choose Mobile and use a test number.
 3. The form shows the challenge filename. Read the matching `.sandbox/<challenge-id>.txt` in your checkout. Paste its contents within five minutes. Use the same procedure for password recovery. Tokens expire and are single-use. Remove old files after testing.
-4. Choose **Add business**. Provide a name and type. The UPI ID is optional. Use the business list to open profiles and switch between them. Security lets you set a six-digit device PIN, lock the session, review devices or sign out everywhere.
+4. Choose **Add business**. Provide a name and type. The UPI ID is optional. Use the business list to open profiles and switch between them. Security lets you set a six-digit device PIN, lock the session, review devices or sign out everywhere. On supported browsers you can register a passkey in Security and use it for sign-in and unlock. Use localhost consistently, since passkeys are tied to the site.
 
 Run `docker compose logs -f server` to monitor startup. Use `docker compose down` to stop, and `docker compose up` to restart with the same data. **Destructive reset** — `docker compose down --volumes` permanently deletes the local database. Use only on a disposable development instance. Changing passwords in an existing .env does not change PostgreSQL roles in a previously created volume.
 

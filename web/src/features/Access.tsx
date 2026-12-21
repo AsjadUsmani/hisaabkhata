@@ -1,4 +1,5 @@
 "use client";
+import { Passkey } from "./Passkey";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -305,6 +306,12 @@ export function Access({
             {sign && mobile ? "Request OTP" : action}
             <ArrowRight size={18} />
           </Button>
+          {(locked || mode === "login") && (
+            <Passkey
+              purpose={locked ? "UNLOCK" : "AUTHENTICATE"}
+              done={onSuccess}
+            />
+          )}
           {!locked ? (
             <div className="alternate">
               {mode === "login" ? "New to Hisaabdhara? " : ""}

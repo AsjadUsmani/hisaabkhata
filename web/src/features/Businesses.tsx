@@ -1,4 +1,5 @@
 "use client";
+import { Passkey } from "./Passkey";
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -293,6 +294,7 @@ function Security({
       >
         Lock this device
       </Button>
+      <Passkey purpose="REGISTER" />
       <h3>Signed-in devices</h3>
       {devices.isPending && <Loading />}
       {devices.isError && (
