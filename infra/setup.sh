@@ -7,3 +7,5 @@ mkdir -p .sandbox
 for name in DB_OWNER_PASSWORD DB_APP_PASSWORD HD_SECRET; do
   printf '%s=%s\n' "$name" "$(openssl rand -base64 32)"
 done > .env
+
+printf 'HD_UID=%s\nHD_GID=%s\n' "$(id -u)" "$(id -g)" >> .env

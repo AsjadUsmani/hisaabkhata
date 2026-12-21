@@ -1,6 +1,6 @@
 # Foundation review
 
-**Branch** · feat/01-foundation  
+**Branch** · feat/01-foundation
 **Author** · Asjad Usmani
 
 The runtime role has no row-security bypass. Flyway uses the separate schema owner. A transaction binds the actor and business in PostgreSQL, then verifies membership. Unscoped business reads fail closed. The membership self-read policy lets an authenticated user list their own business IDs. Profile reads mask owner-only fields for other roles.

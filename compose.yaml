@@ -25,6 +25,7 @@ services:
       retries: 20
   server:
     build: ./server
+    user: "${HD_UID:-1000}:${HD_GID:-1000}"
     environment:
       DB_URL: jdbc:postgresql://db:5432/khata
       DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
