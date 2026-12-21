@@ -905,6 +905,18 @@ paths:
         required: false
         schema:
           $ref: '#/components/schemas/NonNegative'
+      - name: activityFrom
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: activityTo
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
       - name: kind
         in: query
         required: false
@@ -1061,6 +1073,102 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Profile'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/customers/{customerId}/archive:
+    post:
+      tags:
+      - Customers
+      operationId: archiveCustomer
+      summary: Archive the customer
+      x-phase: 2
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: customerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusReason'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/customers/{customerId}/restore:
+    post:
+      tags:
+      - Customers
+      operationId: restoreCustomer
+      summary: Restore the customer
+      x-phase: 2
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: customerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusReason'
       responses:
         '200':
           description: Successful response
@@ -1250,6 +1358,76 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Flags'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/saved-views:
+    get:
+      tags:
+      - Customers
+      operationId: listViews
+      summary: List saved-views
+      x-phase: 2
+      x-access: Current business member, personal views only
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViewPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+    post:
+      tags:
+      - Customers
+      operationId: createView
+      summary: Create View
+      x-phase: 2
+      x-access: Current business member, personal views only
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ViewInput'
+      responses:
+        '201':
+          description: Resource created
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/View'
         '429':
           $ref: '#/components/responses/Throttled'
         default:
@@ -1549,6 +1727,8 @@ components:
         version:
           type: integer
           minimum: 0
+        archived:
+          type: boolean
       required:
       - id
       - customerId
@@ -1558,6 +1738,7 @@ components:
       - pinned
       - favourite
       - version
+      - archived
     AccountKind:
       type: string
       enum:
@@ -2158,6 +2339,42 @@ components:
       required:
       - field
       - code
+    Filters:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - DUE
+          - ADVANCE
+          - SETTLED
+          - OVERDUE
+        minPaise:
+          $ref: '#/components/schemas/NonNegative'
+        maxPaise:
+          $ref: '#/components/schemas/NonNegative'
+        activityFrom:
+          type: string
+          format: date
+        activityTo:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/AccountKind'
+        sort:
+          type: string
+          enum:
+          - HIGHEST_DUE
+          - OLDEST_DUE
+          - RECENT
+          - NAME
+        archived:
+          type: boolean
+        tag:
+          type: string
+          maxLength: 40
+      description: Private per-member directory filters. Dates are inclusive in Asia/Kolkata.
     Flags:
       type: object
       additionalProperties: false
@@ -2523,6 +2740,15 @@ components:
       - deviceId
       description: Access and refresh secrets are set as secure HttpOnly cookies and
         never returned in JSON.
+    StatusReason:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 1
     StepUpProof:
       type: object
       additionalProperties: false
@@ -2616,6 +2842,50 @@ components:
       required:
       - challengeId
       - code
+    View:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+        filters:
+          $ref: '#/components/schemas/Filters'
+      required:
+      - id
+      - name
+      - filters
+    ViewInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        filters:
+          $ref: '#/components/schemas/Filters'
+      required:
+      - name
+      - filters
+    ViewPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/View'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
     WebAuthnFinish:
       type: object
       additionalProperties: false
@@ -2690,7 +2960,8 @@ components:
       schema:
         type: string
         minLength: 1
-      description: Opaque cursor bound to identity, scope, filters and snapshot.
+      description: Return the previous page’s nextCursor for this list. Send the original
+        snapshot on statement pages.
   responses:
     Failure:
       description: 400 malformed, 401 unauthenticated, 403 denied, 404 missing or

@@ -59,10 +59,12 @@ export function EntryForm({
   const [note, setNote] = useState(original?.note ?? ""),
     [reference, setReference] = useState(original?.reference ?? "");
   const [reason, setReason] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
   const warning =
     task.problem instanceof ApiError && task.problem.code === "LIMIT_WARNING";
   function submit() {
     if (!value || value === "0") return;
+    if (warning) setConfirmed(true);
     task.run(async () => {
       const params = { path: { ...path, entryId: original?.id ?? "" } };
       if (action.type === "REVERSAL") {
@@ -86,7 +88,7 @@ export function EntryForm({
         note: note.trim() || undefined,
         reference: reference.trim() || undefined,
         openingDirection: type === "OPENING" ? direction : undefined,
-        acknowledgeLimitWarning: warning,
+        acknowledgeLimitWarning: warning || confirmed,
         ...(action.against
           ? {
               allocationMode: "MANUAL",
@@ -123,7 +125,10 @@ export function EntryForm({
   return (
     <form
       className="editor stack"
-      onChange={task.clear}
+      onChange={() => {
+        setConfirmed(false);
+        task.clear();
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -189,6 +194,7 @@ export function EntryForm({
                 key={n}
                 aria-label={n === "erase" ? "Erase last digit" : n}
                 onClick={() => {
+                  setConfirmed(false);
                   task.clear();
                   if (n === "erase") setAmount(raw.slice(0, -1));
                   else if (/^\d{0,17}(\.\d{0,2})?$/.test(raw + n))

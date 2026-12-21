@@ -62,13 +62,20 @@ class Directory {
       @RequestParam(required = false) String maxPaise,
       @RequestParam(required = false) String tag,
       @RequestParam(defaultValue = "false") boolean archived,
+      @RequestParam(required = false) LocalDate activityFrom,
+      @RequestParam(required = false) LocalDate activityTo,
       @RequestParam(defaultValue = "0") int cursor,
       @RequestParam(defaultValue = "30") int limit) {
     var m = scope.require(actor, businessId);
     String word = q.strip().toLowerCase(Locale.ROOT);
     if (word.length() > 100 || cursor < 0 || limit < 1 || limit > 100)
       throw new Failure(400, "INVALID_INPUT");
+    new Views.Filters(
+            status, kind, sort, minPaise, maxPaise, tag, archived, activityFrom, activityTo)
+        .validate();
     String tail = " and c.archived=:archived ";
+    if (activityFrom != null) tail += " and a.updated_at>=:startTime ";
+    if (activityTo != null) tail += " and a.updated_at<:endTime ";
     if (kind != null) tail += " and a.kind=:kind ";
     if (minPaise != null) tail += " and abs(a.balance::numeric)>=:lo ";
     if (maxPaise != null) tail += " and abs(a.balance::numeric)<=:hi ";
@@ -96,15 +103,60 @@ class Directory {
               case RECENT -> "a.updated_at desc";
             }
             + ",a.id";
-    var query = book.query(m, tail).param("archived", archived);
+    boolean totalsAllowed = book.can(m, "VIEW_TOTALS");
+    String computed = "c.profile, " + display + " as public_match";
+    if (word.isEmpty()) {
+      computed =
+          totalsAllowed
+              ? """
+               coalesce(sum(a.balance) filter(where a.kind='CUSTOMER' and a.balance>0) over(),0) as receive,
+               coalesce(sum(a.balance) filter(where a.kind='SUPPLIER' and a.balance>0) over(),0) as pay,
+               coalesce(-sum(a.balance) filter(where a.kind='CUSTOMER' and a.balance<0) over(),0) as customer_advance,
+               coalesce(-sum(a.balance) filter(where a.kind='SUPPLIER' and a.balance<0) over(),0) as supplier_advance
+              """
+              : "null as hidden";
+      tail += " limit :pageSize offset :offset";
+    }
+    var query = book.projected(m, computed, tail).param("archived", archived);
+    var zone = ZoneId.of("Asia/Kolkata");
+    if (activityFrom != null)
+      query.param("startTime", activityFrom.atStartOfDay(zone).toOffsetDateTime());
+    if (activityTo != null)
+      query.param("endTime", activityTo.plusDays(1).atStartOfDay(zone).toOffsetDateTime());
     if (kind != null) query.param("kind", kind.name());
     if (minPaise != null) query.param("lo", Paise.of(minPaise, false));
     if (maxPaise != null) query.param("hi", Paise.of(maxPaise, false));
     if (tag != null) query.param("tag", tag);
     if (!word.isEmpty())
       query.param("q", word).param("fragments", Contacts.fragments(vault, businessId, word));
+    if (word.isEmpty()) {
+      record Hit(Account account, Totals totals) {}
+      var hits =
+          query
+              .param("pageSize", limit + 1)
+              .param("offset", cursor)
+              .query(
+                  (r, i) ->
+                      new Hit(
+                          Book.read(r, i).account(),
+                          totalsAllowed
+                              ? new Totals(
+                                  r.getString("receive"),
+                                  r.getString("pay"),
+                                  r.getString("customer_advance"),
+                                  r.getString("supplier_advance"))
+                              : null))
+              .list();
+      Totals current =
+          hits.isEmpty()
+              ? (totalsAllowed ? new Totals("0", "0", "0", "0") : null)
+              : hits.getFirst().totals();
+      return new Page(
+          hits.stream().limit(limit).map(Hit::account).toList(),
+          hits.size() > limit ? String.valueOf((long) cursor + limit) : null,
+          current);
+    }
     var items = new ArrayList<Account>();
-    boolean totalsAllowed = book.can(m, "VIEW_TOTALS");
     var sums =
         new BigInteger[] {BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO};
     int count = 0;
@@ -113,18 +165,14 @@ class Directory {
             .query(
                 (r, i) -> {
                   var a = Book.read(r, i).account();
-                  if (word.isEmpty()) return Optional.of(a);
+                  if (r.getBoolean("public_match")) return Optional.of(a);
                   var p =
                       json.readValue(
                           vault.open(businessId + "/" + a.customerId(), r.getString("profile")),
                           Contacts.Profile.class);
-                  boolean numeric = word.matches("[+0-9]+");
-                  if (!numeric
-                      || p.mobile().contains(word)
+                  if (p.mobile().contains(word)
                       || p.alternateMobile() != null && p.alternateMobile().contains(word)
-                      || p.notes() != null && p.notes().contains(word)
-                      || p.name().contains(word)
-                      || p.tags() != null && p.tags().stream().anyMatch(t -> t.contains(word)))
+                      || p.notes() != null && p.notes().toLowerCase(Locale.ROOT).contains(word))
                     return Optional.of(a);
                   return Optional.<Account>empty();
                 })

@@ -36,6 +36,37 @@ export function Contact({
   if (account && profile.isError)
     return <Retry error={profile.error} onClick={profile.refetch} />;
   const current = profile.data?.profile;
+  const changeStatus = (reason: string) => {
+    const data = profile.data;
+    if (!account || !data) return;
+    if (!reason.trim()) return invalid("Enter the reason for this change.");
+    invalid("");
+    task.run(async () => {
+      const body = { reason: reason.trim() };
+      const params = {
+        path,
+        header: {
+          ...command(key({ archived: !data.archived, body })).header,
+          "If-Match": '"' + data.version + '"',
+        },
+      };
+      if (data.archived)
+        await check(
+          api.POST("/businesses/{businessId}/customers/{customerId}/restore", {
+            params,
+            body,
+          }),
+        );
+      else
+        await check(
+          api.POST("/businesses/{businessId}/customers/{customerId}/archive", {
+            params,
+            body,
+          }),
+        );
+      saved({ ...account, archived: !data.archived });
+    });
+  };
   return (
     <form
       className="panel stack"
@@ -187,6 +218,39 @@ export function Contact({
           )}
         </div>
       </details>
+      {account && profile.data && (
+        <details>
+          <summary>
+            {profile.data.archived ? "Restore account" : "Archive account"}
+          </summary>
+          <div className="stack">
+            <p>
+              Applies to all accounts for this contact. Archived entries remain
+              visible and read-only. Changes to the profile above must be saved
+              separately.
+            </p>
+            <Field
+              name="statusReason"
+              label="Reason for change"
+              maxLength={500}
+            />
+            <Button
+              variant="outline"
+              disabled={task.busy}
+              onClick={(e) =>
+                changeStatus(
+                  String(
+                    new FormData(e.currentTarget.form!).get("statusReason") ??
+                      "",
+                  ),
+                )
+              }
+            >
+              {profile.data.archived ? "Confirm restore" : "Confirm archive"}
+            </Button>
+          </div>
+        </details>
+      )}
       {error && <Alert>{error}</Alert>}
       {task.problem != null && <Alert>{explain(task.problem)}</Alert>}
       {!account &&

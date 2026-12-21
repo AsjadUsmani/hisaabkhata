@@ -320,4 +320,52 @@ class Contacts {
           return input;
         });
   }
+
+  record StatusReason(@NotBlank @Size(max = 500) String reason) {}
+
+  @PostMapping("/customers/{customerId}/{operation:archive|restore}")
+  ResponseEntity<Customer> changeStatus(
+      @AuthenticationPrincipal Actor actor,
+      @PathVariable UUID businessId,
+      @PathVariable UUID customerId,
+      @PathVariable String operation,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @RequestHeader("If-Match") String tag,
+      @Valid @RequestBody StatusReason input) {
+    var m = scope.require(actor, businessId);
+    m.manage();
+    boolean archive = "archive".equals(operation);
+    return entity(
+        once.run(
+            m.user(),
+            businessId,
+            key,
+            operation + "/" + customerId + tag,
+            input,
+            Customer.class,
+            () -> {
+              var old = customer(m, customerId);
+              if (old.archived() == archive) throw new Failure(409, "STATUS_CHANGED");
+              if (sql.sql(
+                          "update customers set archived=?,version=version+1,updated_at=now() where"
+                              + " business_id=? and id=? and version=?")
+                      .params(archive, businessId, customerId, version(tag))
+                      .update()
+                  != 1) throw new Failure(412, "STALE_VERSION");
+              sql.sql(
+                      "insert into"
+                          + " customer_status_history(business_id,customer_id,membership_id,archived,reason)"
+                          + " values(?,?,?,?,?)")
+                  .params(
+                      businessId,
+                      customerId,
+                      m.membership(),
+                      archive,
+                      vault.seal(businessId + "/" + customerId + "/status", input.reason()))
+                  .update();
+              scope.audit(m, archive ? "CUSTOMER_ARCHIVED" : "CUSTOMER_RESTORED", customerId);
+              return customer(m, customerId);
+            }),
+        200);
+  }
 }

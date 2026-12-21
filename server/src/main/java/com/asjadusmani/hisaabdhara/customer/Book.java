@@ -46,6 +46,7 @@ public class Book {
       Instant lastActivity,
       boolean pinned,
       boolean favourite,
+      boolean archived,
       long version) {}
 
   public record Row(Account account, long sequence, boolean archived) {}
@@ -65,7 +66,11 @@ public class Book {
       """;
 
   JdbcClient.StatementSpec query(Member m, String tail) {
-    return sql.sql(BASE + tail)
+    return projected(m, "c.profile", tail);
+  }
+
+  JdbcClient.StatementSpec projected(Member m, String columns, String tail) {
+    return sql.sql(BASE.replace("c.profile", columns) + tail)
         .param("business", m.business())
         .param("member", m.membership())
         .param("allAccounts", m.role() != Role.STAFF);
@@ -90,6 +95,7 @@ public class Book {
             time,
             r.getBoolean("pinned"),
             r.getBoolean("favourite"),
+            r.getBoolean("archived"),
             r.getLong("version")),
         r.getLong("sequence"),
         r.getBoolean("archived"));

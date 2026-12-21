@@ -420,3 +420,29 @@ details > summary {
     flex-shrink: 0;
   }
 }
+.advanced {
+  margin-bottom: 8px;
+  font-size: 0.93rem;
+}
+.advanced[open] {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 16px;
+}
+.advanced .stack {
+  gap: 12px;
+}
+.advanced input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--brand);
+}
+.advanced label.row {
+  min-height: 44px;
+}
+.advanced .btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.movement {
+  scroll-margin-bottom: 96px;
+}

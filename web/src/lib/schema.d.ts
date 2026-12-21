@@ -505,6 +505,40 @@ export interface paths {
         patch: operations["updateCustomer"];
         trace?: never;
     };
+    "/businesses/{businessId}/customers/{customerId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive the customer */
+        post: operations["archiveCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/customers/{customerId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore the customer */
+        post: operations["restoreCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/businesses/{businessId}/customers/{customerId}/accounts": {
         parameters: {
             query?: never;
@@ -554,6 +588,24 @@ export interface paths {
         put?: never;
         /** Pin or favourite an account for this member */
         post: operations["setAccountFlags"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/saved-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List saved-views */
+        get: operations["listViews"];
+        put?: never;
+        /** Create View */
+        post: operations["createView"];
         delete?: never;
         options?: never;
         head?: never;
@@ -667,6 +719,7 @@ export interface components {
             pinned: boolean;
             favourite: boolean;
             version: number;
+            archived: boolean;
         };
         /** @enum {string} */
         AccountKind: "CUSTOMER" | "SUPPLIER";
@@ -888,6 +941,22 @@ export interface components {
             field: string;
             code: string;
         };
+        /** @description Private per-member directory filters. Dates are inclusive in Asia/Kolkata. */
+        Filters: {
+            /** @enum {string} */
+            status?: "DUE" | "ADVANCE" | "SETTLED" | "OVERDUE";
+            minPaise?: components["schemas"]["NonNegative"];
+            maxPaise?: components["schemas"]["NonNegative"];
+            /** Format: date */
+            activityFrom?: string;
+            /** Format: date */
+            activityTo?: string;
+            kind?: components["schemas"]["AccountKind"];
+            /** @enum {string} */
+            sort?: "HIGHEST_DUE" | "OLDEST_DUE" | "RECENT" | "NAME";
+            archived?: boolean;
+            tag?: string;
+        };
         Flags: {
             favourite: boolean;
             pinned: boolean;
@@ -1015,6 +1084,9 @@ export interface components {
             /** Format: uuid */
             deviceId: string;
         };
+        StatusReason: {
+            reason: string;
+        };
         /** @description Renew a password session for sensitive changes. Passkeys use their verification flow. Mobile-only users must verify a fresh OTP bound to the current authenticated user. */
         StepUpProof: {
             /** Format: password */
@@ -1056,6 +1128,21 @@ export interface components {
             /** Format: uuid */
             challengeId: string;
             code: string;
+        };
+        View: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            filters: components["schemas"]["Filters"];
+        };
+        ViewInput: {
+            name: string;
+            filters: components["schemas"]["Filters"];
+        };
+        /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
+        ViewPage: {
+            items: components["schemas"]["View"][];
+            nextCursor?: string;
         };
         /** @description WebAuthn credential JSON. Verify origin, challenge, RP ID, credential and user verification. */
         WebAuthnFinish: {
@@ -1105,7 +1192,7 @@ export interface components {
         /** @description Current strong ETag. Stale gives 412, missing gives 428. */
         IfMatch: string;
         Limit: number;
-        /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+        /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
         Cursor: string;
     };
     requestBodies: never;
@@ -1388,7 +1475,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: components["parameters"]["Limit"];
-                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: never;
@@ -1620,7 +1707,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: components["parameters"]["Limit"];
-                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: never;
@@ -1799,7 +1886,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: components["parameters"]["Limit"];
-                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: never;
@@ -1825,7 +1912,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: components["parameters"]["Limit"];
-                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: never;
@@ -1943,11 +2030,13 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: components["parameters"]["Limit"];
-                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
                 cursor?: components["parameters"]["Cursor"];
                 status?: "DUE" | "ADVANCE" | "SETTLED" | "OVERDUE";
                 minPaise?: components["schemas"]["NonNegative"];
                 maxPaise?: components["schemas"]["NonNegative"];
+                activityFrom?: string;
+                activityTo?: string;
                 kind?: components["schemas"]["AccountKind"];
                 sort?: "HIGHEST_DUE" | "OLDEST_DUE" | "RECENT" | "NAME";
                 q?: string;
@@ -2053,6 +2142,78 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Profile"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    archiveCustomer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusReason"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    restoreCustomer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusReason"];
             };
         };
         responses: {
@@ -2200,6 +2361,67 @@ export interface operations {
             default: components["responses"]["Failure"];
         };
     };
+    listViews: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewPage"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    createView: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ViewInput"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    /** @description Quoted representation version used with If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["View"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
     createEntry: {
         parameters: {
             query?: never;
@@ -2328,7 +2550,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: components["parameters"]["Limit"];
-                /** @description Opaque cursor bound to identity, scope, filters and snapshot. */
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
                 cursor?: components["parameters"]["Cursor"];
                 preset?: components["schemas"]["Preset"];
                 from?: string;

@@ -75,10 +75,17 @@ class FoundationTest {
 
     JsonNode send(String method, String path, Object body, UUID key, int expected)
         throws Exception {
+      return sendAtVersion(method, path, body, key, expected, 0);
+    }
+
+    JsonNode sendAtVersion(
+        String method, String path, Object body, UUID key, int expected, int version)
+        throws Exception {
       var req = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1" + path));
       if (key != null) req.header("Idempotency-Key", key.toString());
       if (csrf != null) req.header("X-CSRF-Token", csrf);
-      if (method.equals("PATCH")) req.header("If-Match", "\"0\"");
+      if (method.equals("PATCH") || path.endsWith("/archive") || path.endsWith("/restore"))
+        req.header("If-Match", "\"" + version + "\"");
       var payload =
           body == null
               ? HttpRequest.BodyPublishers.noBody()
@@ -471,5 +478,143 @@ class FoundationTest {
     c.post(path + "/" + id(b) + "/reversals", Map.of("reason", "Would invalidate allocation"), 409);
     assertEquals(3, c.get(account + "/statement", 200).get("items").size());
     balance(c.get(account, 200), "150");
+  }
+
+  @Test
+  void savedViewsArePrivateAndArchivingKeepsOutstandingBalances() throws Exception {
+    var c = new Client();
+    c.register();
+    String root = "/businesses/" + c.business();
+    var account = addContact(c, root, "CUSTOMER", Map.of());
+    var customer = root + "/customers/" + c.get(account, 200).get("customerId").asString();
+    var credit = Map.of("type", "YOU_GAVE", "amountPaise", "632", "entryDate", "2026-12-10");
+    c.post(account + "/entries", credit, 201);
+    var filters = Map.of("kind", "CUSTOMER", "status", "DUE", "minPaise", "500", "tag", "Retail");
+    c.post(root + "/saved-views", Map.of("name", "Counter", "filters", filters), 201);
+    assertEquals("Retail", c.get(root + "/saved-views", 200).at("/items/0/filters/tag").asString());
+    assertEquals(0, c.get("/businesses/" + c.business() + "/saved-views", 200).get("items").size());
+    var page = c.get(root + "/accounts?minPaise=500&tag=Retail&activityFrom=2026-01-01", 200);
+    assertEquals("632", page.at("/totals/receivePaise").asString());
+    assertEquals(1, page.get("items").size());
+    c.get(root + "/accounts?minPaise=800&maxPaise=100", 400);
+    var key = UUID.randomUUID();
+    var reason = Map.of("reason", "Customer requested archiving");
+    var archived = c.send("POST", customer + "/archive", reason, key, 200);
+    assertTrue(archived.get("archived").asBoolean());
+    assertEquals(archived, c.send("POST", customer + "/archive", reason, key, 200));
+    assertEquals(0, c.get(root + "/accounts", 200).get("items").size());
+    assertEquals(
+        "632", c.get(root + "/accounts?archived=true", 200).at("/totals/receivePaise").asString());
+    c.post(account + "/entries", credit, 409);
+    assertEquals("632", c.get(account + "/statement", 200).at("/summary/closingPaise").asString());
+    c.send("POST", customer + "/restore", reason, UUID.randomUUID(), 412);
+    c.sendAtVersion(
+        "POST",
+        customer + "/restore",
+        Map.of("reason", "Customer returned"),
+        UUID.randomUUID(),
+        200,
+        1);
+    balance(c.get(account, 200), "632");
+  }
+
+  @Test
+  void assignedStaffAndOwnerCanPostTogetherWithoutExposingOtherAccounts() throws Exception {
+    var a = new Client();
+    var staff = new Client();
+    a.register();
+    var person = UUID.fromString(staff.register().at("/user/id").asString());
+    var business = UUID.fromString(a.business());
+    String root = "/businesses/" + business;
+    String account =
+        addContact(a, root, "CUSTOMER", Map.of("creditLimitPaise", "900", "limitAction", "BLOCK"));
+    var accountId = UUID.fromString(account.substring(account.lastIndexOf('/') + 1));
+    var membership = UUID.randomUUID();
+    var second =
+        a.post(
+            root + "/customers",
+            Map.of(
+                "profile",
+                Map.of("name", "Unauthorised account", "mobile", "+919900001234"),
+                "account",
+                Map.of("kind", "CUSTOMER")),
+            201);
+    a.post(
+        root + "/saved-views",
+        Map.of("name", "Owner only", "filters", Map.of("status", "DUE")),
+        201);
+    try (var c = db.getConnection()) {
+      c.setAutoCommit(false);
+      var bind = c.prepareStatement("select set_config('hd.business',?,true)");
+      bind.setString(1, business.toString());
+      bind.execute();
+      var member =
+          c.prepareStatement(
+              "insert into memberships(id,business_id,user_id,role) values(?,?,?,'STAFF')");
+      member.setObject(1, membership);
+      member.setObject(2, business);
+      member.setObject(3, person);
+      member.executeUpdate();
+      var assignment =
+          c.prepareStatement(
+              "insert into account_access(business_id,account_id,membership_id,assigned)"
+                  + " values(?,?,?,true)");
+      assignment.setObject(1, business);
+      assignment.setObject(2, accountId);
+      assignment.setObject(3, membership);
+      assignment.executeUpdate();
+      c.commit();
+    }
+    var list = staff.get(root + "/accounts", 200);
+    assertEquals(1, list.get("items").size());
+    assertFalse(list.has("totals"));
+    assertEquals(0, staff.get(root + "/saved-views", 200).get("items").size());
+    var forbidden = root + "/accounts/" + second.at("/accounts/0/id").asString();
+    staff.get(forbidden + "/statement", 404);
+    var credit = Map.of("type", "YOU_GAVE", "amountPaise", "400", "entryDate", "2026-12-12");
+    staff.post(forbidden + "/entries", credit, 404);
+    try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+      var go = new java.util.concurrent.CountDownLatch(1);
+      var x =
+          pool.submit(
+              () -> {
+                go.await();
+                return a.post(account + "/entries", credit, 201);
+              });
+      var y =
+          pool.submit(
+              () -> {
+                go.await();
+                return staff.post(account + "/entries", credit, 201);
+              });
+      go.countDown();
+      var ownerPost = x.get();
+      var staffPost = y.get();
+      assertNotEquals(id(ownerPost), id(staffPost));
+      staff.post(
+          account + "/entries/" + id(staffPost) + "/reversals",
+          Map.of("reason", "Not permitted"),
+          403);
+    }
+    staff.post(account + "/entries", credit, 409);
+    balance(a.get(account, 200), "800");
+    var snapshot = a.get(account + "/statement?limit=1", 200);
+    assertEquals("2", snapshot.get("snapshot").asString());
+    a.post(
+        account + "/entries",
+        Map.of(
+            "type",
+            "YOU_GOT",
+            "amountPaise",
+            "100",
+            "paymentMode",
+            "CASH",
+            "entryDate",
+            "2026-12-12"),
+        201);
+    var previous = a.get(account + "/statement?limit=1&cursor=1&snapshot=2", 200);
+    assertEquals("800", previous.at("/summary/closingPaise").asString());
+    assertNotEquals(snapshot.at("/items/0/id"), previous.at("/items/0/id"));
+    balance(a.get(account, 200), "700");
   }
 }

@@ -18,6 +18,11 @@ export const command = (key = crypto.randomUUID()) => ({
   header: { "Idempotency-Key": key },
 });
 const messages: Record<string, string> = {
+  INVALID_RANGE: "Check the start and end of the range.",
+  DUPLICATE: "This record already exists. Choose a different name.",
+  ARCHIVED: "Restore this account before adding entries.",
+  STATUS_CHANGED:
+    "This profile changed on another device. Reload to review it.",
   DUPLICATE_PHONE: "That mobile number is already in this business.",
   INVALID_AMOUNT: "Enter a positive amount with up to two decimal places.",
   INVALID_ENTRY: "Check the amount, dates and payment details.",

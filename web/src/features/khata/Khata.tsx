@@ -12,14 +12,14 @@ import {
   Star,
 } from "lucide-react";
 import { api, check, type Models } from "@/lib/api";
-import type { operations } from "@/lib/schema";
+import { DirectoryFilters } from "./DirectoryFilters";
 import { rupees } from "@/lib/money";
 import { Button, Loading } from "@/components/ui";
 import { Contact } from "./Contact";
 import { Statement } from "./Statement";
 import { Amount, type Account, Retry, options } from "./shared";
 
-type Filters = NonNullable<operations["listAccounts"]["parameters"]["query"]>;
+type Filters = Models["Filters"];
 const statusLabels = {
   DUE: "Due",
   ADVANCE: "Advance",
@@ -44,6 +44,15 @@ function initial(): Filters {
     const val = args.get(name);
     if (val && Object.hasOwn(map, val)) Object.assign(state, { [name]: val });
   }
+  for (const field of ["minPaise", "maxPaise"] as const) {
+    const x = args.get(field);
+    if (x && /^(0|[1-9][0-9]{0,18})$/.test(x)) state[field] = x;
+  }
+  for (const field of ["activityFrom", "activityTo"] as const) {
+    const x = args.get(field);
+    if (x && /^\d{4}-\d{2}-\d{2}$/.test(x)) state[field] = x;
+  }
+  if (args.get("archived") === "true") state.archived = true;
   return state;
 }
 export function Khata({
@@ -73,9 +82,18 @@ export function Khata({
     const next = { ...filters, ...patch };
     setFilters(next);
     const url = new URL(window.location.href);
-    for (const k of ["kind", "status", "sort"] as const) {
+    for (const k of [
+      "kind",
+      "status",
+      "sort",
+      "minPaise",
+      "maxPaise",
+      "activityFrom",
+      "activityTo",
+      "archived",
+    ] as const) {
       const v = next[k];
-      if (v) url.searchParams.set(k, v);
+      if (v) url.searchParams.set(k, String(v));
       else url.searchParams.delete(k);
     }
     history.replaceState(history.state, "", url);
@@ -115,7 +133,17 @@ export function Khata({
       />
     );
   const reset = () => {
-    change({ status: undefined, sort: undefined, kind: undefined });
+    change({
+      status: undefined,
+      sort: undefined,
+      kind: undefined,
+      tag: undefined,
+      activityFrom: undefined,
+      activityTo: undefined,
+      minPaise: undefined,
+      maxPaise: undefined,
+      archived: undefined,
+    });
     setSearch("");
     setQ("");
   };
@@ -203,6 +231,12 @@ export function Khata({
               {options(sortLabels)}
             </select>
           </div>
+          <DirectoryFilters
+            businessId={businessId}
+            filters={filters}
+            apply={change}
+            reset={reset}
+          />
           {totals && (
             <div className="pair totals">
               <span>
@@ -220,7 +254,10 @@ export function Khata({
             <Loading />
           ) : all.length === 0 ? (
             <div className="empty">
-              {q || filters.kind || filters.status ? (
+              {q ||
+              Object.entries(filters).some(
+                ([k, v]) => k !== "sort" && v != null,
+              ) ? (
                 <>
                   <h3>No matches</h3>
                   <p>Try a different name or number.</p>

@@ -196,7 +196,7 @@ export function Statement({
       refreshed();
     });
   }
-  if (action)
+  if (action && !a.archived)
     return (
       <EntryForm
         account={a}
@@ -283,6 +283,7 @@ export function Statement({
               ? "Entry reversed"
               : "Entry saved"}
           {manage &&
+            !a.archived &&
             saved.entries.length === 1 &&
             saved.entries[0].type !== "REVERSAL" && (
               <Button
@@ -370,7 +371,7 @@ export function Statement({
                   ? "Use the buttons below to record the first entry."
                   : "Try changing the date or payment mode."}
               </p>
-              {manage && first.snapshot === "0" && (
+              {manage && !a.archived && first.snapshot === "0" && (
                 <Button
                   variant="outline"
                   onClick={() => start({ type: "OPENING" })}
@@ -424,43 +425,45 @@ export function Statement({
                       })}{" "}
                       IST
                     </small>
-                    {row.type !== "REVERSAL" && !row.reversed && (
-                      <div className="row">
-                        {outgoing && (
-                          <Button
-                            variant="outline"
-                            onClick={() =>
-                              start({ type: credit, against: row })
-                            }
-                          >
-                            Apply payment here
-                          </Button>
-                        )}
-                        {manage && (
-                          <>
+                    {!a.archived &&
+                      row.type !== "REVERSAL" &&
+                      !row.reversed && (
+                        <div className="row">
+                          {outgoing && (
                             <Button
-                              variant="ghost"
+                              variant="outline"
                               onClick={() =>
-                                start({
-                                  type: row.type as Models["PostingKind"],
-                                  original: row,
-                                })
+                                start({ type: credit, against: row })
                               }
                             >
-                              Correct
+                              Apply payment here
                             </Button>
-                            <Button
-                              variant="ghost"
-                              onClick={() =>
-                                start({ type: "REVERSAL", original: row })
-                              }
-                            >
-                              Reverse
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    )}
+                          )}
+                          {manage && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                onClick={() =>
+                                  start({
+                                    type: row.type as Models["PostingKind"],
+                                    original: row,
+                                  })
+                                }
+                              >
+                                Correct
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                onClick={() =>
+                                  start({ type: "REVERSAL", original: row })
+                                }
+                              >
+                                Reverse
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      )}
                   </div>
                 </details>
               </Fragment>
@@ -477,7 +480,7 @@ export function Statement({
           )}
         </>
       )}
-      {manage && (
+      {manage && !a.archived && (
         <details className="adjust">
           <summary>Other entries</summary>
           <div className="row">
@@ -496,16 +499,23 @@ export function Statement({
           </div>
         </details>
       )}
-      <footer className="pair fixedActions">
-        <Button className="outBtn" onClick={() => start({ type: debit })}>
-          <ArrowUpRight size={20} />
-          {labels[debit]}
-        </Button>
-        <Button className="inBtn" onClick={() => start({ type: credit })}>
-          <ArrowDownLeft size={20} />
-          {labels[credit]}
-        </Button>
-      </footer>
+      {a.archived ? (
+        <p className="notice">
+          Archived · Read only.{" "}
+          {manage ? "Open Edit profile to restore this account." : ""}
+        </p>
+      ) : (
+        <footer className="pair fixedActions">
+          <Button className="outBtn" onClick={() => start({ type: debit })}>
+            <ArrowUpRight size={20} />
+            {labels[debit]}
+          </Button>
+          <Button className="inBtn" onClick={() => start({ type: credit })}>
+            <ArrowDownLeft size={20} />
+            {labels[credit]}
+          </Button>
+        </footer>
+      )}
     </section>
   );
 }

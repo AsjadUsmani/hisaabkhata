@@ -2,6 +2,12 @@
 
 This change builds on `feat/01-foundation`. Review the foundation first. The setup and test commands are in the [README](../README.md). The current operations are in [OpenAPI](../contracts/api.yaml).
 
+## Directory and privacy
+
+Use **More filters and saved views** to narrow by tag, absolute balance in rupees, last activity dates and archive status. Enter an optional name before applying to save a private view. Search terms are excluded. Non-sensitive filters stay in the URL. The last activity date is the account creation date or the most recent posting in India.
+
+Open **Edit profile** and select **Archive account**. Enter a reason. The contact and associated accounts move to a read-only list. Their balances are excluded from active-list totals and remain visible in the archived list. To reopen one, enable **Show archived accounts only**, open the profile and select **Restore account**. Keep profile edits and status changes separate.
+
 ## Money and history
 
 Use a positive integer string for an amount in paise. The server derives its sign from the action and account type. Customer credit and supplier purchases increase their respective dues. Receipts and payments decrease them. A negative account balance is an advance. The service checks the signed 64-bit range and the browser uses BigInt.
@@ -34,4 +40,4 @@ Use disposable data. Name and tags are searchable display data. Contact details,
 
 The current web flow requires connectivity. After an uncertain network result, retry in the same editor or verify the history before starting a new entry. There is no durable offline queue in this phase. The live account list may change during pagination. Production search latency and the ten-second counter target have not been established on a physical phone.
 
-The remaining work includes bill photos, saved views, duplicate merging, full group and custom mode management, staff invitations, exports, external statements, provider integrations, automation, offline sync, localisation and launch checks. A manually recorded receipt does not confirm any bank transfer.
+The remaining work includes bill photos, duplicate merging, full group and custom mode management, staff invitations, exports, external statements, provider integrations, automation, offline sync, localisation and launch checks. A manually recorded receipt does not confirm any bank transfer.

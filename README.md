@@ -36,7 +36,7 @@ Run setup just once. It generates local secrets in `.env` and creates `.sandbox`
 4. Choose **Add business**. Provide a name and type. The UPI ID is optional. Use the business list to open profiles and switch between them. Security lets you set a six-digit device PIN, lock the session, review devices or sign out everywhere. On supported browsers you can register a passkey in Security and use it for sign-in and unlock. Use localhost consistently, since passkeys are tied to the site.
 
 5. Select **Add account**, choose Customer or Supplier and enter a name and mobile number. **More details** includes credit terms and tags. Select **You gave** to record credit and **You got** for a receipt. A supplier account shows **Bought on credit** and **You paid**.
-6. Open an entry to correct it or reverse it with a reason. To settle a specific bill, open its credit and choose **Apply payment here**. To settle the oldest credit first, use **You got**. Use the filter above the history to check opening and closing balances.
+6. Open an entry to correct it or reverse it with a reason. To settle a specific bill, open its credit and choose **Apply payment here**. To settle the oldest credit first, use **You got**. Use the filter above the history to check opening and closing balances. Open **More filters and saved views** in Accounts to save a view or see archived contacts.
 
 Already running the foundation locally? Keep your existing .env and volume, fetch the new branch with `git fetch origin`, switch with `git switch feat/02-khata` and run `docker compose up --build`. Flyway applies the new migration on startup. Use a fresh clone if your checkout contains local edits.
 
