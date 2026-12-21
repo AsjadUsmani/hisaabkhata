@@ -152,9 +152,10 @@ export function Statement({
     queryKey: ["khata", path, "statement", filter],
     enabled: valid,
     initialPageParam: undefined as Cursor,
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ pageParam, signal }) =>
       check(
         api.GET("/businesses/{businessId}/accounts/{accountId}/statement", {
+          signal,
           params: { path, query: { ...filter, ...pageParam } },
         }),
       ),

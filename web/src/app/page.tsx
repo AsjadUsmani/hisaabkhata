@@ -69,7 +69,7 @@ function Workspace({ cache }: { cache: QueryClient }) {
       window.removeEventListener("offline", online);
     };
   }, [cache]);
-  if (offline)
+  if (offline && !session.data?.user)
     return (
       <main className="panel stack">
         <h2>You’re offline</h2>
@@ -105,6 +105,7 @@ function Workspace({ cache }: { cache: QueryClient }) {
         <div className="row">
           <Theme />
           <Button
+            disabled={offline}
             variant="ghost"
             onClick={() =>
               task.run(async () => {
@@ -118,7 +119,15 @@ function Workspace({ cache }: { cache: QueryClient }) {
         </div>
       </header>
       {task.problem != null && <Alert>{explain(task.problem)}</Alert>}
-      <Businesses onExit={reset} onLock={() => setLock(true)} />
+      {offline && (
+        <div className="notice connection" role="alert">
+          You’re offline. Keep this tab open. Reconnect before saving or leaving
+          this screen.
+        </div>
+      )}
+      <fieldset disabled={offline} style={{ minWidth: 0 }}>
+        <Businesses onExit={reset} onLock={() => setLock(true)} />
+      </fieldset>
     </main>
   );
 }

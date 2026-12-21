@@ -45,6 +45,11 @@ test("cash counter records credit, shows advance and reverses the payment", asyn
   await button("You gave").click();
   for (const n of ["1", "2", "5", "0", "0", "0"]) await button(n).click();
   await layout();
+  await page.context().setOffline(true);
+  await expect(page.getByText(/You’re offline/)).toBeVisible();
+  await expect(button("Save entry · ₹1,25,000")).toBeDisabled();
+  await page.context().setOffline(false);
+  await expect(field("Amount in rupees")).toHaveValue("125000");
   await button("Save entry · ₹1,25,000").click();
   const balance = page.locator(".accountHeader .amount");
   await expect(balance).toHaveText("Due ₹1,25,000");

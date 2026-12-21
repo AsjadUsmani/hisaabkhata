@@ -34,6 +34,12 @@ These amounts are test inputs only. `FoundationTest` posts them through the auth
 
 For 14–18 December, the opening ₹1,300 plus ₹750 given, less ₹1,300 received and ₹450 of net adjustments must close at ₹300. There are eight immutable rows. Filtered payments show the net effect of excluded movements separately. Pagination preserves the statement sequence captured on its first page. The Indian financial year begins on 1 April.
 
+## Optional directory performance check
+
+From the server directory run `./mvnw -Dtest=DirectoryScaleIT test` or, in PowerShell, `.\mvnw.cmd "-Dtest=DirectoryScaleIT" test`. Use Docker and a disposable test database. Keep HD_TEST_EXTERNAL unset for Testcontainers. This separate test seeds 10,000 synthetic profiles with encrypted contacts, tags and search fragments, plus 1,000,000 ledger rows with padded details. The fixture is for search only. It cannot be opened as a valid ledger.
+
+The test calls the authenticated account endpoint over loopback. It warms up three times per query and measures 20 serial requests each for the initial page, a misspelling, phone digits, a note, a common name and a common tag. Each 95th percentile must stay below 300 ms. This excludes browser rendering, typing delay and external network latency.
+
 ## Limitations
 
 Use disposable data. Name and tags are searchable display data. Contact details, notes and references are encrypted. Keyed search fragments still reveal repetition and need privacy review. The owner’s device can see unmasked data while signed in. Never use real identities in the local delivery sandbox.

@@ -75,7 +75,7 @@ export function Khata({
     [q, setQ] = useState("");
   const cache = useQueryClient();
   useEffect(() => {
-    const timer = setTimeout(() => setQ(search.trim()), 180);
+    const timer = setTimeout(() => setQ(search.trim()), 80);
     return () => clearTimeout(timer);
   }, [search]);
   function change(patch: Filters) {
@@ -101,9 +101,10 @@ export function Khata({
   const accounts = useInfiniteQuery({
     queryKey: ["khata", businessId, "list", filters, q],
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ pageParam, signal }) =>
       check(
         api.GET("/businesses/{businessId}/accounts", {
+          signal,
           params: {
             path: { businessId },
             query: { ...filters, q: q || undefined, cursor: pageParam },

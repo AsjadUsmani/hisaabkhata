@@ -104,6 +104,8 @@ Open [the local component gallery](http://localhost:3000/components) in developm
 - With the local stack running, run `pnpm --dir web exec playwright install chromium` then `pnpm --dir web e2e`. The browser tests read the local sandbox files. Never target a production server.
 - Install and regenerate the API types with `pnpm --dir contracts install --frozen-lockfile` and `pnpm --dir contracts generate`. The isolated generator uses TypeScript 5.9.3 for its compiler API. The app uses TypeScript 7.1.2. Keep the generated file under source control.
 
+For the optional million-row search check see [directory performance](docs/khata.md#optional-directory-performance-check).
+
 ## Extension rules
 
 Add each feature under its domain package in `server/src/main/java/com/asjadusmani/hisaabdhara` and its UI under `web/src/features`. Reuse the shared HTTP client, theme tokens, form controls and request state. A transactional service must establish a verified business scope before reading tenant data. Use compound tenant keys, forced row security, server role checks, command deduplication and audit events for financial writes. Keep schema changes in new Flyway migrations. Update the released OpenAPI slice and both positive and negative tests.
