@@ -17,5 +17,6 @@
 
 web/desktop.png
 web/phone.png
+web/*-ledger.png
 web/next-env.d.ts
 !.env.example
