@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Hisaabdhara HTTP contract
-  version: 0.2.0
+  version: 0.3.0
   contact:
     name: Asjad Usmani
     email: asjadusmani4@gmail.com
@@ -1682,6 +1682,691 @@ paths:
           $ref: '#/components/responses/Throttled'
         default:
           $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reports/{reportType}:
+    get:
+      tags:
+      - Reports
+      operationId: getReport
+      summary: Read a scoped report with entry drill-down
+      x-phase: 3
+      x-access: Owner or explicit totals grant
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: reportType
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - RECEIVE_PAY
+          - COLLECTIONS_DAY
+          - COLLECTIONS_MONTH
+          - CASH_FLOW
+          - AGEING
+          - TOP_DEBTORS
+          - PAYMENT_MODES
+          - STAFF_ACTIVITY
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: preset
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Preset'
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: snapshot
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/exports:
+    post:
+      tags:
+      - Reports
+      operationId: requestExport
+      summary: Queue an authorised export
+      x-phase: 3
+      x-access: Owner or explicit export grant
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportExport'
+      responses:
+        '202':
+          description: Accepted for processing. Completion is reported separately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: An export grant is required. Recheck scope for every download.
+        Use the original server-issued snapshot.
+  /businesses/{businessId}/exports/{jobId}:
+    get:
+      tags:
+      - Reports
+      operationId: getExport
+      summary: Read export progress
+      x-phase: 3
+      x-access: Authorised requester
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/exports/{jobId}/downloads:
+    post:
+      tags:
+      - Reports
+      operationId: downloadExport
+      summary: Issue an expiring export link after a new access check
+      x-phase: 3
+      x-access: Authorised requester
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Download'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/share-links:
+    post:
+      tags:
+      - Shared statements
+      operationId: createShare
+      summary: Create an expiring scoped statement link
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkInput'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareLink'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+    get:
+      tags:
+      - Shared statements
+      operationId: listShares
+      summary: List link metadata without bearer tokens
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharePage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/share-links/{linkId}/revoke:
+    post:
+      tags:
+      - Shared statements
+      operationId: revokeShare
+      summary: Revoke the link and its open sessions
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: linkId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/disputes:
+    get:
+      tags:
+      - Shared statements
+      operationId: listDisputes
+      summary: List customer disagreements
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputePage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/disputes/{disputeId}/decisions:
+    post:
+      tags:
+      - Shared statements
+      operationId: decideDispute
+      summary: Resolve a dispute without modifying entries
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: disputeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispute'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/sessions:
+    post:
+      tags:
+      - Shared statements
+      operationId: openStatement
+      summary: Exchange a share token for a limited HttpOnly session
+      x-phase: 3
+      x-access: Valid unexpired bearer token
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Token'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSession'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/statement:
+    get:
+      tags:
+      - Shared statements
+      operationId: readSharedStatement
+      summary: Read only visible entries and public business data
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedStatement'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/statement/disputes:
+    post:
+      tags:
+      - Shared statements
+      operationId: raiseDispute
+      summary: Dispute one visible entry
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisputeInput'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispute'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/statement/pdf:
+    post:
+      tags:
+      - Shared statements
+      operationId: requestPublicPdf
+      summary: Request a mediated statement PDF
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: Accepted for processing. Completion is reported separately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/statement/pdf/{jobId}:
+    get:
+      tags:
+      - Shared statements
+      operationId: readPublicPdf
+      summary: Read scoped PDF job and protected download when ready
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPdf'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: The returned path when ready requires the same live share and an
+        unexpired, unrevoked cookie. Never return a raw storage URL.
+  /public/statement/pdf/{jobId}/content:
+    get:
+      tags:
+      - Shared statements
+      operationId: downloadPublicPdf
+      summary: Stream the PDF after checking revocation and expiry
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reports/access:
+    get:
+      tags:
+      - Reports
+      operationId: getReportAccess
+      summary: Get report access
+      x-phase: 3
+      x-access: Owner or explicit totals grant
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportRights'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reports/{reportType}/entries:
+    get:
+      tags:
+      - Reports
+      operationId: getReportEntries
+      summary: Get report entries
+      x-phase: 3
+      x-access: Owner or explicit totals grant
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: reportType
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - RECEIVE_PAY
+          - COLLECTIONS_DAY
+          - COLLECTIONS_MONTH
+          - CASH_FLOW
+          - AGEING
+          - TOP_DEBTORS
+          - PAYMENT_MODES
+          - STAFF_ACTIVITY
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: snapshot
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: drilldown
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportDetailPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/exports/{jobId}/content:
+    get:
+      tags:
+      - Reports
+      operationId: downloadExportContent
+      summary: Download export content
+      x-phase: 3
+      x-access: Authorised requester
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: Pass the short-lived HttpOnly cookie issued by downloadExport.
+        Current permissions apply.
 components:
   securitySchemes:
     Access:
@@ -1696,6 +2381,10 @@ components:
       type: apiKey
       in: header
       name: X-CSRF-Token
+    Statement:
+      type: apiKey
+      in: cookie
+      name: hd_statement
   schemas:
     Account:
       type: object
@@ -2130,6 +2819,87 @@ components:
       - items
       description: The cursor is omitted on the final page. Any summary covers the
         entire authorised filter.
+    Dispute:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        entryId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - OPEN
+          - UNDER_REVIEW
+          - RESOLVED
+          - DECLINED
+        createdAt:
+          type: string
+          format: date-time
+        accountId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        reason:
+          type: string
+        decision:
+          type: string
+        deltaPaise:
+          $ref: '#/components/schemas/Total'
+        entryDate:
+          type: string
+          format: date
+      required:
+      - id
+      - entryId
+      - state
+      - createdAt
+    DisputeInput:
+      type: object
+      additionalProperties: false
+      properties:
+        entryId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - entryId
+      - reason
+    DisputePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dispute'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    Download:
+      type: object
+      additionalProperties: false
+      properties:
+        url:
+          type: string
+          pattern: ^/api/v1/businesses/
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - url
+      - expiresAt
     EmailOnly:
       type: object
       additionalProperties: false
@@ -2320,12 +3090,38 @@ components:
         snapshot:
           type: string
           minLength: 1
+        from: &id001
+          type: string
+          format: date
+        to: *id001
       required:
       - items
       - summary
       - snapshot
+      - from
+      - to
       description: The cursor is omitted on the final page. Any summary covers the
         entire authorised filter.
+    ExportFilters:
+      type: object
+      additionalProperties: false
+      properties:
+        preset:
+          $ref: '#/components/schemas/Preset'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        staffId:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        mode:
+          $ref: '#/components/schemas/Mode'
     FieldIssue:
       type: object
       additionalProperties: false
@@ -2393,12 +3189,61 @@ components:
       - EXPORT
       - REVERSE_ENTRIES
       - MANAGE_REMINDERS
+    Job:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+          - RUNNING
+          - READY
+          - FAILED
+          - CANCELLED
+          - NEEDS_REVIEW
+        errorCode:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - status
     Language:
       type: string
       enum:
       - en
       - hi
       - mr
+    LinkInput:
+      type: object
+      additionalProperties: false
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        allowPdf:
+          type: boolean
+        allowDispute:
+          type: boolean
+        snapshot:
+          type: string
+          pattern: ^[0-9]{1,19}$
+          description: If supplied, fail when new entries have arrived since preview.
+      required:
+      - expiresAt
+      - from
+      - to
+      - allowPdf
+      - allowDispute
     Member:
       type: object
       additionalProperties: false
@@ -2689,6 +3534,17 @@ components:
       required:
       - name
       - mobile
+    PublicPdf:
+      type: object
+      additionalProperties: false
+      properties:
+        job:
+          $ref: '#/components/schemas/Job'
+        downloadPath:
+          type: string
+          pattern: ^/api/v1/public/statement/pdf/
+      required:
+      - job
     Reason:
       type: object
       additionalProperties: false
@@ -2702,6 +3558,150 @@ components:
           format: date
       required:
       - reason
+    ReportDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        accountId: &id002
+          type: string
+          format: uuid
+        entryId: *id002
+        name: &id003
+          type: string
+        entryDate:
+          type: string
+          format: date
+        type: *id003
+        contributionPaise:
+          $ref: '#/components/schemas/Total'
+        deltaPaise:
+          $ref: '#/components/schemas/Total'
+      required:
+      - accountId
+      - entryId
+      - name
+      - entryDate
+      - type
+      - contributionPaise
+      - deltaPaise
+    ReportDetailPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportDetail'
+        nextCursor:
+          type: string
+          minLength: 1
+        snapshot:
+          type: string
+          minLength: 1
+        from: &id004
+          type: string
+          format: date
+        to: *id004
+      required:
+      - items
+      - snapshot
+      - from
+      - to
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    ReportExport:
+      type: object
+      additionalProperties: false
+      properties:
+        report:
+          $ref: '#/components/schemas/ReportType'
+        format:
+          type: string
+          enum:
+          - PDF
+          - XLSX
+          - CSV
+        filters:
+          $ref: '#/components/schemas/ExportFilters'
+        snapshot:
+          type: string
+          minLength: 1
+      required:
+      - report
+      - format
+      - filters
+      - snapshot
+      description: Use the selected read snapshot and filters. Require accountId for
+        statements.
+    ReportPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportRow'
+        nextCursor:
+          type: string
+          minLength: 1
+        snapshot:
+          type: string
+          minLength: 1
+        from: &id005
+          type: string
+          format: date
+        to: *id005
+      required:
+      - items
+      - snapshot
+      - from
+      - to
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    ReportRights:
+      type: object
+      additionalProperties: false
+      properties:
+        reports: &id006
+          type: boolean
+        exports: *id006
+      required:
+      - reports
+      - exports
+    ReportRow:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          minLength: 1
+        amountPaise:
+          $ref: '#/components/schemas/Total'
+        drilldown:
+          type: string
+          minLength: 1
+        count:
+          type: integer
+          minimum: 0
+      required:
+      - label
+      - amountPaise
+      - drilldown
+      - count
+      description: Opaque drilldown uses the same filters and immutable snapshot,
+        with current permissions rechecked.
+    ReportType:
+      type: string
+      enum:
+      - RECEIVE_PAY
+      - COLLECTIONS_DAY
+      - COLLECTIONS_MONTH
+      - CASH_FLOW
+      - AGEING
+      - TOP_DEBTORS
+      - PAYMENT_MODES
+      - STAFF_ACTIVITY
+      - STATEMENT
     Reset:
       type: object
       additionalProperties: false
@@ -2716,12 +3716,176 @@ components:
       required:
       - token
       - newPassword
+    Resolution:
+      type: object
+      additionalProperties: false
+      properties:
+        decision:
+          type: string
+          enum:
+          - UNDER_REVIEW
+          - RESOLVED
+          - DECLINED
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - decision
+      - reason
     Role:
       type: string
       enum:
       - OWNER
       - MANAGER
       - STAFF
+    ShareLink:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+          enum:
+          - ACTIVE
+          - REVOKED
+          - EXPIRED
+        url:
+          type: string
+          format: uri
+        to: &id008
+          type: string
+          format: date
+        allowPdf: &id007
+          type: boolean
+        allowDispute: *id007
+        from: *id008
+      required:
+      - id
+      - expiresAt
+      - state
+      - from
+      - to
+      - allowPdf
+      - allowDispute
+      description: Include the bearer URL only in the creation response. Never disclose
+        secret material in list results or logs. If the original secret is lost, revoke
+        the old share and generate another with a fresh command key.
+    SharePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareLink'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    SharedEntry:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          minLength: 1
+        entryDate:
+          type: string
+          format: date
+        deltaPaise:
+          $ref: '#/components/schemas/Total'
+        runningBalancePaise:
+          $ref: '#/components/schemas/Total'
+        publicDescription:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - type
+      - entryDate
+      - deltaPaise
+      - runningBalancePaise
+    SharedSession:
+      type: object
+      additionalProperties: false
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        allowPdf:
+          type: boolean
+        allowDispute:
+          type: boolean
+        linkId:
+          type: string
+          format: uuid
+      required:
+      - expiresAt
+      - allowPdf
+      - allowDispute
+      - linkId
+    SharedStatement:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedEntry'
+        nextCursor:
+          type: string
+          minLength: 1
+        businessName:
+          type: string
+          minLength: 1
+        balance:
+          $ref: '#/components/schemas/Balance'
+        summary:
+          $ref: '#/components/schemas/Summary'
+        snapshot:
+          type: string
+          minLength: 1
+        supplier:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        allowPdf:
+          type: boolean
+        allowDispute:
+          type: boolean
+      required:
+      - items
+      - businessName
+      - balance
+      - summary
+      - snapshot
+      - supplier
+      - expiresAt
+      - from
+      - to
+      - allowPdf
+      - allowDispute
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
     SignedIn:
       type: object
       additionalProperties: false
@@ -2803,6 +3967,7 @@ components:
           type: string
           minLength: 24
           writeOnly: true
+          maxLength: 256
       required:
       - token
     Total:

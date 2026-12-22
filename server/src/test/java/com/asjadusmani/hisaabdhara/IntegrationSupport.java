@@ -60,6 +60,7 @@ abstract class IntegrationSupport {
     final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
     final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
     String csrf;
+    String statement;
 
     Client() throws Exception {
       csrf = get("/auth/csrf", 200).get("token").asString();
@@ -84,6 +85,7 @@ abstract class IntegrationSupport {
       var req = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1" + path));
       if (key != null) req.header("Idempotency-Key", key.toString());
       if (csrf != null) req.header("X-CSRF-Token", csrf);
+      if (statement != null) req.header("X-Statement", statement);
       if (method.equals("PATCH") || path.endsWith("/archive") || path.endsWith("/restore"))
         req.header("If-Match", "\"" + version + "\"");
       var payload =
