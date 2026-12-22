@@ -18,6 +18,18 @@ export const command = (key = crypto.randomUUID()) => ({
   header: { "Idempotency-Key": key },
 });
 const messages: Record<string, string> = {
+  FILE_UNAVAILABLE:
+    "This file is unavailable. Check your permissions and retry.",
+  EXPORT_WAITING:
+    "The file is still being prepared. Retry to check the same request.",
+  NARROW_EXPORT: "Choose a shorter period to export up to 10,000 rows.",
+  STALE_STATEMENT:
+    "The ledger has changed. Reopen the account and review the statement before sharing.",
+  SNAPSHOT_EXPIRED:
+    "This report expired. Refresh the report to see current figures.",
+  INVALID_SNAPSHOT: "Refresh this view and try again.",
+  DISPUTE_CLOSED:
+    "The dispute has changed. Refresh to see the latest decision.",
   INVALID_RANGE: "Check the start and end of the range.",
   DUPLICATE: "This record already exists. Choose a different name.",
   ARCHIVED: "Restore this account before adding entries.",
@@ -92,7 +104,11 @@ api.use({
   async onResponse({ response, request, schemaPath }) {
     if (response.status === 423) window.dispatchEvent(new Event("hd:locked"));
     if (response.status === 403) csrf = undefined;
-    if (response.status === 401 && !schemaPath.startsWith("/auth/")) {
+    if (
+      response.status === 401 &&
+      !schemaPath.startsWith("/auth/") &&
+      !schemaPath.startsWith("/public/")
+    ) {
       try {
         await refresh();
       } catch {

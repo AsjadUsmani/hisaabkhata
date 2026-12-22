@@ -314,4 +314,98 @@ class ReportsTest extends IntegrationSupport {
     }
     reader.get("/public/statement", 404);
   }
+
+  @Test
+  void eachBusinessReportSupportsDrilldownAndNetsReversedReceipts() throws Exception {
+    String receipt = pay();
+    String supplier =
+        root
+            + "/accounts/"
+            + owner
+                .post(
+                    root + "/customers",
+                    Map.of(
+                        "profile",
+                        Map.of("name", "Supply depot", "mobile", "+919876543219"),
+                        "account",
+                        Map.of("kind", "SUPPLIER")),
+                    201)
+                .at("/accounts/0/id")
+                .asString();
+    owner.post(
+        supplier + "/entries",
+        Map.of("type", "BOUGHT_ON_CREDIT", "amountPaise", "90000", "entryDate", "2026-01-02"),
+        201);
+    owner.post(
+        supplier + "/entries",
+        Map.of(
+            "type",
+            "YOU_PAID",
+            "amountPaise",
+            "32575",
+            "entryDate",
+            "2026-01-14",
+            "paymentMode",
+            "CASH"),
+        201);
+    var expected =
+        Map.of(
+            "RECEIVE_PAY",
+            List.of("30000", "57425", "0", "0"),
+            "STAFF_ACTIVITY",
+            List.of("30000", "57425"),
+            "CASH_FLOW",
+            List.of("17425"),
+            "PAYMENT_MODES",
+            List.of("32575", "50000"),
+            "COLLECTIONS_DAY",
+            List.of("50000"),
+            "COLLECTIONS_MONTH",
+            List.of("50000"),
+            "TOP_DEBTORS",
+            List.of("30000"),
+            "AGEING",
+            List.of("0", "0", "30000", "0", "0", "0"));
+    for (var spec : expected.entrySet()) {
+      var route = root + "/reports/" + spec.getKey();
+      var view = owner.get(route + "?from=2026-01-01&to=2026-01-31", 200);
+      var rows = view.get("items");
+      assertEquals(spec.getValue().size(), rows.size(), route);
+      for (int i = 0; i < rows.size(); i++) {
+        var group = rows.get(i);
+        var amount = group.get("amountPaise").asString();
+        assertEquals(spec.getValue().get(i), amount, route);
+        String url =
+            route
+                + "/entries?snapshot="
+                + view.get("snapshot").asString()
+                + "&drilldown="
+                + java.net.URLEncoder.encode(
+                    group.get("drilldown").asString(), java.nio.charset.StandardCharsets.UTF_8);
+        long total = 0;
+        int count = 0;
+        String cursor = "0";
+        while (cursor != null) {
+          var page = owner.get(url + "&limit=1&cursor=" + cursor, 200);
+          for (var entry : page.get("items")) {
+            total += Long.parseLong(entry.get("contributionPaise").asString());
+            count++;
+          }
+          cursor = page.has("nextCursor") ? page.get("nextCursor").asString() : null;
+        }
+        assertEquals(amount, "" + total, route);
+        assertEquals(group.get("count").asInt(), count, route);
+      }
+    }
+    owner.post(
+        account + "/entries/" + receipt + "/reversals",
+        Map.of("reason", "Bank rejected receipt", "entryDate", "2026-01-15"),
+        201);
+    assertEquals(
+        "0",
+        owner.get(root + "/reports/COLLECTIONS_MONTH", 200).at("/items/0/amountPaise").asString());
+    assertEquals(
+        "80000",
+        owner.get(root + "/reports/RECEIVE_PAY", 200).at("/items/0/amountPaise").asString());
+  }
 }

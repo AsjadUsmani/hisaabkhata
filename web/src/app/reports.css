@@ -1,0 +1,164 @@
+.reportPage,
+.publicBook {
+  max-width: 850px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.sheet,
+.inset {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.sheet .spread > * {
+  min-width: 0;
+}
+.publicBook h1 {
+  margin-top: 8px;
+}
+.publicBook h2 {
+  font-size: 1.3rem;
+}
+.publicBook .balanceLine {
+  border-block: 1px solid var(--rule);
+  padding: 16px 0;
+  font-weight: 610;
+}
+.publicBook .balanceLine .amount {
+  font-size: var(--money);
+}
+.publicBook .amount {
+  font-size: 1rem;
+}
+.publicBook .movementValue {
+  font-size: 1.2rem;
+}
+.sheet .review {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.review blockquote {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  border-inline-start: 3px solid var(--rule);
+  padding-inline-start: 12px;
+}
+.review textarea {
+  min-height: 100px;
+}
+.reportFilter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.reportFilter .field input {
+  max-width: 100%;
+  min-width: 0;
+}
+.reportRows {
+  margin: 16px 0;
+}
+.reportRow {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 20px;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  padding: 16px 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.reportRow small {
+  display: block;
+}
+.reportRow > strong,
+.numeric {
+  text-align: right;
+  font-size: 1.17rem;
+}
+.reportRow:hover:enabled {
+  background: var(--tint);
+}
+.reportRow:disabled {
+  opacity: 1;
+  cursor: default;
+  color: var(--faint);
+}
+.spark {
+  border-radius: 3px;
+  height: 6px;
+  overflow: hidden;
+  background: var(--tint);
+  width: 100%;
+  grid-column: 1/-1;
+  pointer-events: none;
+}
+.fileActions {
+  min-width: 0;
+}
+.fileActions .select {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.fileActions .row {
+  gap: 8px;
+}
+.statementTools {
+  padding-block: 12px;
+}
+.statementTools > .spread {
+  gap: 8px;
+}
+.statementTools .btn {
+  padding-inline: 10px;
+}
+.statementTools .inset {
+  background: var(--tint);
+  margin-top: 12px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.statementTools fieldset {
+  min-width: 0;
+}
+.permission {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.permission input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand);
+}
+@media (max-width: 560px) {
+  .reportFilter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet .spread {
+    gap: 8px;
+  }
+  .reportRow {
+    padding-inline: 0;
+  }
+  .reportRow > strong {
+    font-size: 1.05rem;
+  }
+  .reportPage .money {
+    font-size: 1.3rem;
+  }
+  .publicBook .balanceLine .amount {
+    font-size: 1.5rem;
+  }
+  .fileActions .btn {
+    padding-inline: 10px;
+  }
+  .bookNav .row {
+    max-width: 100%;
+  }
+}

@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
+import { Disputes } from "../reports/Disputes";
+import {
+  useInfiniteQuery,
+  useQueryClient,
+  useQuery,
+} from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   BookOpen,
@@ -19,6 +25,10 @@ import { Contact } from "./Contact";
 import { Statement } from "./Statement";
 import { Amount, type Account, Retry, options } from "./shared";
 
+const Reports = dynamic(
+  () => import("../reports/Reports").then((m) => m.Reports),
+  { ssr: false, loading: () => <Loading /> },
+);
 type Filters = Models["Filters"];
 const statusLabels = {
   DUE: "Due",
@@ -74,6 +84,21 @@ export function Khata({
     [search, setSearch] = useState(""),
     [q, setQ] = useState("");
   const cache = useQueryClient();
+  const [panel, show] = useState<"reports" | "disputes">();
+  const rights = useQuery({
+    queryKey: ["khata", businessId, "rights"],
+    queryFn: ({ signal }) =>
+      check(
+        api.GET("/businesses/{businessId}/reports/access", {
+          signal,
+          params: { path: { businessId } },
+        }),
+      ),
+  });
+  function leave() {
+    show(undefined);
+    window.scrollTo({ top: 0 });
+  }
   useEffect(() => {
     const timer = setTimeout(() => setQ(search.trim()), 80);
     return () => clearTimeout(timer);
@@ -119,6 +144,25 @@ export function Khata({
     select(id);
     window.scrollTo({ top: 0 });
   }
+  if (panel === "reports" && rights.data?.reports && !rights.isError)
+    return (
+      <Reports
+        businessId={businessId}
+        canExport={rights.data.exports}
+        close={leave}
+      />
+    );
+  if (panel === "disputes" && manage)
+    return (
+      <Disputes
+        businessId={businessId}
+        close={leave}
+        open={(id) => {
+          leave();
+          open(id);
+        }}
+      />
+    );
   if (editor)
     return (
       <Contact
@@ -156,6 +200,16 @@ export function Khata({
           <h2>{business.profile.name}</h2>
         </div>
         <div className="row">
+          {rights.data?.reports && !rights.isError && (
+            <Button variant="ghost" onClick={() => show("reports")}>
+              Reports
+            </Button>
+          )}
+          {manage && (
+            <Button variant="ghost" onClick={() => show("disputes")}>
+              Disputes
+            </Button>
+          )}
           <Button variant="ghost" onClick={back}>
             <ArrowLeftRight size={17} />
             Businesses
@@ -175,6 +229,9 @@ export function Khata({
           </Button>
         </div>
       </div>
+      {rights.isError && (
+        <Retry error={rights.error} onClick={rights.refetch} />
+      )}
       <div className={"bookPages " + (selected ? "hasSelection" : "")}>
         <aside className="contacts" aria-label="Accounts">
           <div className="spread">
@@ -318,6 +375,7 @@ export function Khata({
               key={selected}
               path={{ businessId, accountId: selected }}
               manage={manage}
+              canExport={!rights.isError && !!rights.data?.exports}
               back={() => open()}
               edit={edit}
             />
