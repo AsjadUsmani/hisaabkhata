@@ -36,6 +36,7 @@ public final class Failure extends RuntimeException {
   }
 }
 
+@org.springframework.core.annotation.Order(-100)
 @RestControllerAdvice
 class Errors {
   @ExceptionHandler(Failure.class)
