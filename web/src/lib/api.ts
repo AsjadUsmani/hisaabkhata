@@ -1,0 +1,94 @@
+import createClient from "openapi-fetch";
+import type { paths, components } from "./schema";
+export type Models = components["schemas"];
+export const api = createClient<paths>({
+  baseUrl: "/api/v1",
+  credentials: "same-origin",
+  cache: "no-store",
+});
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(code);
+  }
+}
+export const command = (key = crypto.randomUUID()) => ({
+  header: { "Idempotency-Key": key },
+});
+const messages: Record<string, string> = {
+  REAUTHENTICATE: "Sign out and sign in again to register a passkey.",
+  PASSKEY_INVALID: "The passkey could not be verified.",
+  INVALID_CREDENTIALS: "The email or password didn’t match. Try again.",
+  ACCOUNT_REQUIRED: "No account for this number. Create one first.",
+  CODE_INVALID_OR_EXPIRED:
+    "This code is invalid or expired. Request a new code.",
+  DELIVERY_NOT_CONFIGURED: "A delivery provider has not been configured.",
+  RATE_LIMITED: "Too many attempts. Please wait one minute.",
+  SET_PIN_FIRST: "Set a PIN on this device first.",
+  PIN_ALREADY_SET: "This device already has a PIN.",
+  INVALID_PIN: "Incorrect PIN. Please try again.",
+  STALE_VERSION: "The profile changed on another device. Reload to see it.",
+  FORBIDDEN: "You don’t have access to this action.",
+  INVALID_INPUT: "Check the fields and try again.",
+  TEMPORARILY_UNAVAILABLE: "The server is unavailable. Retry in a moment.",
+};
+export function explain(error: unknown) {
+  if (error instanceof ApiError)
+    return messages[error.code] ?? "The request failed. Please try again.";
+  return "Can’t reach the server. Check your connection and retry.";
+}
+export async function check<T>(
+  promise: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<T> {
+  const r = await promise;
+  if (!r.response.ok) {
+    const err = r.error as { code?: string } | undefined;
+    throw new ApiError(r.response.status, err?.code ?? "FAILED");
+  }
+  return r.data as T;
+}
+let csrf: Promise<Models["CsrfToken"]> | undefined;
+export function bootstrap() {
+  csrf ??= check(api.GET("/auth/csrf")).catch((e) => {
+    csrf = undefined;
+    throw e;
+  });
+  return csrf;
+}
+let rotating: Promise<unknown> | undefined;
+function refresh() {
+  rotating ??= check(api.POST("/auth/refresh", { params: command() })).finally(
+    () => {
+      rotating = undefined;
+    },
+  );
+  return rotating;
+}
+api.use({
+  async onRequest({ request }) {
+    if (request.method !== "GET")
+      request.headers.set("X-CSRF-Token", (await bootstrap()).token);
+    return request;
+  },
+  async onResponse({ response, request, schemaPath }) {
+    if (response.status === 423) window.dispatchEvent(new Event("hd:locked"));
+    if (response.status === 403) csrf = undefined;
+    if (response.status === 401 && !schemaPath.startsWith("/auth/")) {
+      try {
+        await refresh();
+      } catch {
+        window.dispatchEvent(new Event("hd:signed-out"));
+        return response;
+      }
+      if (request.method === "GET")
+        return fetch(request.url, {
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+      // A financial command must be retried explicitly with the original command ID.
+    }
+    return response;
+  },
+});

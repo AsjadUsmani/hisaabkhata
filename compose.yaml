@@ -1,0 +1,48 @@
+name: hisaabdhara
+services:
+  db:
+    image: postgres:19.0@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6
+    environment:
+      POSTGRES_DB: khata
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Run the local setup script}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Run the local setup script}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - data:/var/lib/postgresql
+      - ./infra/bootstrap.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d khata"]
+      interval: 4s
+      timeout: 4s
+      retries: 30
+  redis:
+    image: redis:8.12.2@sha256:f0f308ce3b9a22a57e11df9e8d7fdfc48daf4351c3ca3d2c017a2fb0e9df071a
+    ports: ["127.0.0.1:56379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli","ping"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+  server:
+    build: ./server
+    user: "${HD_UID:-1000}:${HD_GID:-1000}"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/khata
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      HD_SECRET: ${HD_SECRET:?Run the local setup script}
+      HD_SANDBOX: "true"
+      HD_INBOX: /app/.sandbox
+      HD_ORIGIN: http://localhost:3000
+      REDIS_HOST: redis
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["./.sandbox:/app/.sandbox"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  web:
+    build: ./web
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [server]
+volumes:
+  data:

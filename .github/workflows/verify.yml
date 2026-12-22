@@ -1,0 +1,53 @@
+name: Verify Hisaabdhara
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25.0.5.1+2'
+          cache: maven
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26.15.1
+      - run: npm install -g pnpm@12.30.1
+      - name: Integration tests with disposable services
+        working-directory: server
+        run: ./mvnw -B -ntp verify
+      - name: Verify the generated HTTP client
+        run: |
+          pnpm --dir contracts install --frozen-lockfile
+          pnpm --dir contracts generate
+          git diff --exit-code -- web/src/lib/schema.d.ts
+      - name: Browser client checks
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm test
+          pnpm build
+          pnpm exec playwright install --with-deps chromium
+      - name: Clean local sandbox and browser journey
+        run: |
+          sh infra/setup.sh
+          docker compose config --quiet
+          docker compose up -d --build
+          curl --retry 50 --retry-delay 2 --retry-all-errors -fsS http://localhost:3000/api/v1/auth/csrf -o /dev/null
+          pnpm --dir web e2e
+      - name: Remove disposable stack
+        if: always() && hashFiles('.env') != ''
+        run: docker compose down --volumes

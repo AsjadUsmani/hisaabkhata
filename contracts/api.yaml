@@ -1,0 +1,1507 @@
+openapi: 3.1.1
+info:
+  title: Hisaabdhara HTTP contract
+  version: 0.1.0
+  contact:
+    name: Asjad Usmani
+    email: asjadusmani4@gmail.com
+  description: Local Hisaabdhara API. Browser commands require a CSRF token and per-command
+    UUID.
+servers:
+- url: /api/v1
+paths:
+  /auth/csrf:
+    get:
+      tags:
+      - Authentication
+      operationId: getCsrf
+      summary: Issue a CSRF token
+      x-phase: 1
+      x-access: Unauthenticated with rate limits
+      security: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfToken'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/register:
+    post:
+      tags:
+      - Authentication
+      operationId: registerEmail
+      summary: Request verified email registration
+      x-phase: 1
+      x-access: Unauthenticated with rate limits
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '202':
+          description: Accepted for processing. Completion is reported separately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/verify-email:
+    post:
+      tags:
+      - Authentication
+      operationId: verifyEmail
+      summary: Verify email and create session
+      x-phase: 1
+      x-access: Unauthenticated with rate limits
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Token'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      operationId: login
+      summary: Sign in by email
+      x-phase: 1
+      x-access: Unauthenticated with rate limits
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/otp/challenges:
+    post:
+      tags:
+      - Authentication
+      operationId: requestOtp
+      summary: Request a mobile OTP
+      x-phase: 1
+      x-access: Unauthenticated with rate limits
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChallengeRequest'
+      responses:
+        '202':
+          description: Accepted for processing. Completion is reported separately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/otp/verify:
+    post:
+      tags:
+      - Authentication
+      operationId: verifyOtp
+      summary: Verify the OTP for sign-in or sign-up
+      x-phase: 1
+      x-access: Unauthenticated with rate limits
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyChallenge'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/password/forgot:
+    post:
+      tags:
+      - Authentication
+      operationId: forgotPassword
+      summary: Request recovery without account disclosure
+      x-phase: 1
+      x-access: Unauthenticated with rate limits
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailOnly'
+      responses:
+        '202':
+          description: Accepted for processing. Completion is reported separately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/password/reset:
+    post:
+      tags:
+      - Authentication
+      operationId: resetPassword
+      summary: Reset password and revoke existing sessions
+      x-phase: 1
+      x-access: Unauthenticated with rate limits
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reset'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/refresh:
+    post:
+      tags:
+      - Authentication
+      operationId: rotateSession
+      summary: Rotate refresh credentials
+      x-phase: 1
+      x-access: Valid refresh family
+      security:
+      - Refresh: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /me:
+    get:
+      tags:
+      - Authentication
+      operationId: getMe
+      summary: Read the current user
+      x-phase: 1
+      x-access: Own active session
+      security:
+      - Access: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/devices:
+    get:
+      tags:
+      - Authentication
+      operationId: listDevices
+      summary: List active devices
+      x-phase: 1
+      x-access: Own active session
+      security:
+      - Access: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DevicePage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/logout:
+    post:
+      tags:
+      - Authentication
+      operationId: logout
+      summary: End current session
+      x-phase: 1
+      x-access: Own active session
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/logout-all:
+    post:
+      tags:
+      - Authentication
+      operationId: logoutAll
+      summary: Revoke all devices
+      x-phase: 1
+      x-access: Own active session
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/devices/{deviceId}/revoke:
+    post:
+      tags:
+      - Authentication
+      operationId: revokeDevice
+      summary: Revoke a device
+      x-phase: 1
+      x-access: Own active session
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: deviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/lock:
+    post:
+      tags:
+      - Authentication
+      operationId: lockDevice
+      summary: Lock the device
+      x-phase: 1
+      x-access: Own active session
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/pin:
+    post:
+      tags:
+      - Authentication
+      operationId: setPin
+      summary: Set device PIN after step-up
+      x-phase: 1
+      x-access: Own active session
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pin'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/unlock:
+    post:
+      tags:
+      - Authentication
+      operationId: unlockDevice
+      summary: Unlock with rate-limited PIN
+      x-phase: 1
+      x-access: Own active session
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pin'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/passkeys/options:
+    post:
+      tags:
+      - Authentication
+      operationId: beginWebAuthn
+      summary: Request WebAuthn options
+      x-phase: 1
+      x-access: Sign-in guest or signed-in user for registration and unlock
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebAuthnStart'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAuthnOptions'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/passkeys/verify:
+    post:
+      tags:
+      - Authentication
+      operationId: finishWebAuthn
+      summary: Verify the browser credential and bind or renew a session
+      x-phase: 1
+      x-access: Purpose-bound challenge, verified account for registration
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebAuthnFinish'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses:
+    get:
+      tags:
+      - Businesses
+      operationId: listBusinesses
+      summary: List the user's active memberships
+      x-phase: 1
+      x-access: Current user
+      security:
+      - Access: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+    post:
+      tags:
+      - Businesses
+      operationId: createBusiness
+      summary: Create business and owner membership
+      x-phase: 1
+      x-access: Current user
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessInput'
+      responses:
+        '201':
+          description: Resource created
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}:
+    get:
+      tags:
+      - Businesses
+      operationId: getBusiness
+      summary: Read the permitted business profile
+      x-phase: 1
+      x-access: Active business member, redact owner-only fields
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      tags:
+      - Businesses
+      operationId: updateBusiness
+      summary: Replace the business profile section
+      x-phase: 1
+      x-access: Owner
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessInput'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/preferences:
+    get:
+      tags:
+      - Businesses
+      operationId: getPreferences
+      summary: Read personal display preferences
+      x-phase: 1
+      x-access: Current user
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      tags:
+      - Businesses
+      operationId: updatePreferences
+      summary: Save personal display preferences
+      x-phase: 1
+      x-access: Current user
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/audit:
+    get:
+      tags:
+      - Businesses
+      operationId: listAudit
+      summary: Read the business audit trail
+      x-phase: 1
+      x-access: Owner
+      security:
+      - Access: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/members:
+    get:
+      tags:
+      - Businesses
+      operationId: listMembers
+      summary: List members
+      x-phase: 1
+      x-access: Owner
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/members/{memberId}:
+    get:
+      tags:
+      - Businesses
+      operationId: getMember
+      summary: Get member permissions
+      x-phase: 1
+      x-access: Owner
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      tags:
+      - Businesses
+      operationId: changeMember
+      summary: Change role, grants or suspension state
+      x-phase: 1
+      x-access: Owner
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberEdit'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            ETag:
+              description: Quoted representation version used with If-Match.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /auth/step-up:
+    post:
+      tags:
+      - Authentication
+      operationId: reauthenticate
+      summary: Reverify the account password for a sensitive action
+      x-phase: 1
+      x-access: Current user with a password
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepUpProof'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+components:
+  securitySchemes:
+    Access:
+      type: apiKey
+      in: cookie
+      name: hd_access
+    Refresh:
+      type: apiKey
+      in: cookie
+      name: hd_refresh
+    Csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  schemas:
+    Audit:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          minLength: 1
+        actorId:
+          type: string
+          format: uuid
+        objectId:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        traceId:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - action
+      - occurredAt
+    AuditPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    Business:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        profile:
+          $ref: '#/components/schemas/BusinessInput'
+        role:
+          $ref: '#/components/schemas/Role'
+        timezone:
+          type: string
+          const: Asia/Kolkata
+        onboardingStep:
+          type: string
+          enum:
+          - BUSINESS
+          - PAYMENT
+          - CUSTOMER
+          - DONE
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - profile
+      - role
+      - timezone
+      - onboardingStep
+      - version
+    BusinessInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          type: string
+          minLength: 1
+          maxLength: 60
+        address:
+          type: string
+          minLength: 1
+        gstin:
+          type: string
+          minLength: 1
+        contact:
+          $ref: '#/components/schemas/Phone'
+        upiId:
+          type: string
+          minLength: 1
+        footer:
+          type: string
+          minLength: 1
+      required:
+      - name
+      - type
+    BusinessPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Business'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    Challenge:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        retryAt:
+          type: string
+          format: date-time
+        mode:
+          type: string
+          enum:
+          - SANDBOX
+          - LIVE
+      required:
+      - id
+      - expiresAt
+      - retryAt
+      - mode
+      description: An OTP or email registration was accepted. This is not proof of
+        delivery. The challenge contains no secret.
+    ChallengeRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        mobile:
+          $ref: '#/components/schemas/Phone'
+        purpose:
+          type: string
+          enum:
+          - SIGN_IN
+          - SIGN_UP
+      required:
+      - mobile
+      - purpose
+    Credentials:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 12
+          maxLength: 128
+      required:
+      - email
+      - password
+    CsrfToken:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          minLength: 1
+        sandbox:
+          type: boolean
+      required:
+      - token
+      - sandbox
+    Device:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+          minLength: 1
+        lastActiveAt:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+        locked:
+          type: boolean
+      required:
+      - id
+      - label
+      - lastActiveAt
+      - current
+      - locked
+    DevicePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    EmailOnly:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    FieldIssue:
+      type: object
+      additionalProperties: false
+      properties:
+        field:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+      required:
+      - field
+      - code
+    Grant:
+      type: string
+      enum:
+      - VIEW_TOTALS
+      - EXPORT
+      - REVERSE_ENTRIES
+      - MANAGE_REMINDERS
+    Language:
+      type: string
+      enum:
+      - en
+      - hi
+      - mr
+    Member:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        user:
+          $ref: '#/components/schemas/User'
+        role:
+          $ref: '#/components/schemas/Role'
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grant'
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - REMOVED
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - user
+      - role
+      - grants
+      - status
+      - version
+    MemberEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        role:
+          type: string
+          enum:
+          - MANAGER
+          - STAFF
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grant'
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - REMOVED
+      required:
+      - role
+      - grants
+      - status
+    MemberPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    Phone:
+      type: string
+      pattern: ^\+[1-9][0-9]{7,14}$
+      description: Normalised phone number with country code.
+    Pin:
+      type: object
+      additionalProperties: false
+      properties:
+        pin:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+      required:
+      - pin
+    Preferences:
+      type: object
+      additionalProperties: false
+      properties:
+        theme:
+          type: string
+          enum:
+          - LIGHT
+          - DARK
+          - SYSTEM
+        accent:
+          type: string
+          enum:
+          - INK
+          - TEAL
+          - OCHRE
+        density:
+          type: string
+          enum:
+          - COMFORTABLE
+          - COMPACT
+        largeText:
+          type: boolean
+        language:
+          $ref: '#/components/schemas/Language'
+        dateFormat:
+          type: string
+          enum:
+          - DD_MM_YYYY
+          - DD_MMM_YYYY
+          - YYYY_MM_DD
+        home:
+          type: string
+          enum:
+          - KHATA
+          - REMINDERS
+          - REPORTS
+          - MORE
+        cardOrder:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - theme
+      - accent
+      - density
+      - largeText
+      - language
+      - dateFormat
+      - home
+      - cardOrder
+    Problem:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        code:
+          type: string
+          minLength: 1
+        traceId:
+          type: string
+          minLength: 1
+        detail:
+          type: string
+          minLength: 1
+        instance:
+          type: string
+          minLength: 1
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldIssue'
+      required:
+      - type
+      - title
+      - status
+      - code
+      - traceId
+      description: Safe RFC 9457 problem details. Do not echo secrets or private data.
+      examples:
+      - type: about:blank
+        title: Conflict
+        status: 409
+        code: IDEMPOTENCY_KEY_REUSED
+        traceId: request-7a21
+        detail: This key was already used for a different request.
+    Reset:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          writeOnly: true
+        newPassword:
+          type: string
+          format: password
+          writeOnly: true
+      required:
+      - token
+      - newPassword
+    Role:
+      type: string
+      enum:
+      - OWNER
+      - MANAGER
+      - STAFF
+    SignedIn:
+      type: object
+      additionalProperties: false
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        expiresAt:
+          type: string
+          format: date-time
+        deviceId:
+          type: string
+          format: uuid
+      required:
+      - user
+      - expiresAt
+      - deviceId
+      description: Access and refresh secrets are set as secure HttpOnly cookies and
+        never returned in JSON.
+    StepUpProof:
+      type: object
+      additionalProperties: false
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          format: password
+      required:
+      - password
+      description: Renew a password session for sensitive changes. Passkeys use their
+        verification flow. Mobile-only users must verify a fresh OTP bound to the
+        current authenticated user.
+    Token:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          minLength: 24
+          writeOnly: true
+      required:
+      - token
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 1
+        maskedEmail:
+          type: string
+        maskedMobile:
+          type: string
+        language:
+          $ref: '#/components/schemas/Language'
+      required:
+      - id
+      - language
+    VerifyChallenge:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+      required:
+      - challengeId
+      - code
+    WebAuthnFinish:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        credential:
+          type: object
+          additionalProperties: true
+      required:
+      - challengeId
+      - credential
+      description: WebAuthn credential JSON. Verify origin, challenge, RP ID, credential
+        and user verification.
+    WebAuthnOptions:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        options:
+          type: object
+          additionalProperties: true
+      required:
+      - challengeId
+      - options
+      description: Browser WebAuthn JSON options, with a single-use, purpose-bound
+        challenge.
+    WebAuthnStart:
+      type: object
+      additionalProperties: false
+      properties:
+        purpose:
+          type: string
+          enum:
+          - REGISTER
+          - AUTHENTICATE
+          - UNLOCK
+      required:
+      - purpose
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: One random UUID per command. Reuse for retries with identical content.
+        A conflicting payload returns 409. Reauthorise before replay.
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+      description: Current strong ETag. Stale gives 412, missing gives 428.
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 30
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+        minLength: 1
+      description: Opaque cursor bound to identity, scope, filters and snapshot.
+  responses:
+    Failure:
+      description: 400 malformed, 401 unauthenticated, 403 denied, 404 missing or
+        hidden, 409 conflicting key or domain conflict, 412 stale, 422 validation,
+        428 missing precondition, 503 unavailable.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Throttled:
+      description: Retry after the indicated delay.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
