@@ -1,47 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-
+import { counter } from "./counter";
 test("cash counter records credit, shows advance and reverses the payment", async ({
   page,
 }, info) => {
-  const button = (name: string) =>
-    page.getByRole("button", { name, exact: true });
-  const field = (name: string) => page.getByLabel(name, { exact: true });
-  const layout = async () =>
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-  await page.goto("/");
-  await button("Create account").click();
-  await field("Email address").fill(randomUUID() + "@example.org");
-  await field("Password").fill(randomUUID());
-  await button("Create account").click();
-  const tokenFile = (await page.locator("code").innerText()).match(
-    /[0-9a-f-]{36}\.txt$/,
-  )?.[0];
-  if (!tokenFile) throw Error("Missing sandbox verification");
-  await field("Verification token").fill(
-    (
-      await readFile(
-        resolve(process.env.HD_INBOX ?? "../.sandbox", tokenFile),
-        "utf8",
-      )
-    ).trim(),
-  );
-  await button("Verify and continue").click();
-  await button("Add business").click();
-  await field("Business name").fill("Sharma Stores");
-  await field("Business type").fill("Retail");
-  await button("Continue").click();
-  await button("Create business").click();
-  await button("Add account").click();
-  await field("Name").fill("Anjali Patel");
-  await field("Mobile number").fill("9876543210");
-  await button("Create account").click();
+  const { button, field, layout } = await counter(page);
   await button("You gave").click();
   for (const n of ["1", "2", "5", "0", "0", "0"]) await button(n).click();
   await layout();

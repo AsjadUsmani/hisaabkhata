@@ -8,6 +8,7 @@ COPY src src
 RUN sh mvnw -B -ntp -DskipTests package
 
 FROM eclipse-temurin:25.0.5.1_2-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb
+RUN apt-get update && apt-get install -y --no-install-recommends libfontconfig1 fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/target/hisaabdhara-*.jar /app/server.jar
 USER 1000:1000

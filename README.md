@@ -11,7 +11,7 @@ The khata supports customer and supplier accounts, search, integer paise, credit
 Install Git and Docker Desktop with Linux containers and Compose. From a new directory, run the following in **Windows PowerShell**.
 
 ```powershell
-git clone --branch feat/02-khata https://github.com/AsjadUsmani/hisaabkhata.git
+git clone --branch feat/03-statements-reports https://github.com/AsjadUsmani/hisaabkhata.git
 Set-Location hisaabkhata
 powershell -NoProfile -ExecutionPolicy Bypass -File .\infra\setup.ps1
 docker compose config --quiet
@@ -21,7 +21,7 @@ docker compose up --build
 On **Linux or macOS**, run the following instead.
 
 ```sh
-git clone --branch feat/02-khata https://github.com/AsjadUsmani/hisaabkhata.git
+git clone --branch feat/03-statements-reports https://github.com/AsjadUsmani/hisaabkhata.git
 cd hisaabkhata
 sh infra/setup.sh
 docker compose config --quiet
@@ -38,13 +38,16 @@ Run setup just once. It generates local secrets in `.env` and creates `.sandbox`
 5. Select **Add account**, choose Customer or Supplier and enter a name and mobile number. **More details** includes credit terms and tags. Select **You gave** to record credit and **You got** for a receipt. A supplier account shows **Bought on credit** and **You paid**.
 6. Open an entry to correct it or reverse it with a reason. To settle a specific bill, open its credit and choose **Apply payment here**. To settle the oldest credit first, use **You got**. Use the filter above the history to check opening and closing balances. Open **More filters and saved views** in Accounts to save a view or see archived contacts.
 
-Already running the foundation locally? Keep your existing .env and volume, fetch the new branch with `git fetch origin`, switch with `git switch feat/02-khata` and run `docker compose up --build`. Flyway applies the new migration on startup. Use a fresh clone if your checkout contains local edits.
+7. From **Accounts**, choose **Reports**. Select a report and period, then open a non-empty figure to see its entries. Return to all results and choose PDF, Excel or CSV. The same formats are available in an individual ledger.
+8. In a ledger, choose **Share statement**, select its lifetime and permissions, then **Create link**. Copy it into a private window on this device. Choose **I disagree with this entry** to submit a test dispute. Back in the owner window, revoke the link, then open **Accounts → Disputes**. See [Phase 3 checks and security](docs/reports.md) for expected results.
+
+Already running Phase 1 or 2 locally? Keep your existing .env and volume, fetch the new branch with `git fetch origin`, switch with `git switch feat/03-statements-reports` and run `docker compose up --build`. Flyway applies the new migration on startup. Use a fresh clone if your checkout contains local edits.
 
 Run `docker compose logs -f server` to monitor startup. Use `docker compose down` to stop, and `docker compose up` to restart with the same data. **Destructive reset** — `docker compose down --volumes` permanently deletes the local database. Use only on a disposable development instance. Changing passwords in an existing .env does not change PostgreSQL roles in a previously created volume.
 
 ## Run the Spring server from Eclipse or the command line
 
-Use Temurin JDK 25, the included Maven Wrapper (3.10.3), Node 26.15.1 and pnpm 12.30.1. These instructions assume the root setup script has already run. Stop the full stack first to free ports 8080 and 3000. Start only its infrastructure with `docker compose up -d --wait db redis`.
+For PDF generation on headless Linux install fontconfig and a system font. Use Temurin JDK 25, the included Maven Wrapper (3.10.3), Node 26.15.1 and pnpm 12.30.1. These instructions assume the root setup script has already run. Stop the full stack first to free ports 8080 and 3000. Start only its infrastructure with `docker compose up -d --wait db redis`.
 
 **PowerShell** from the repository root
 
@@ -96,6 +99,7 @@ Open [the local component gallery](http://localhost:3000/components) in developm
 | REDIS_HOST / REDIS_PORT | Redis for challenges and throttling |
 | HD_ORIGIN / HD_API | Allowed browser origin and build-time Next.js API proxy target |
 | HD_SANDBOX / HD_INBOX | Explicit local delivery mode and private file directory. Unconfigured live verification fails closed |
+| HD_BUCKET / HD_S3_REGION / HD_S3_ENDPOINT | Private export bucket, region and optional HTTPS endpoint outside the sandbox. See [storage setup](docs/reports.md#storage-and-operations) |
 
 ## Checks
 
@@ -112,4 +116,4 @@ Add each feature under its domain package in `server/src/main/java/com/asjadusma
 
 ## Current boundaries
 
-This is not ready for live customer data. External OTP/email, live gateways, provider messaging, production backups and launch review are not configured. PostgreSQL 19 is newer than the versions verified by the Boot-managed Flyway release. Local migration tests are required on each schema change. See the PR for current test results and outstanding scope.
+Use synthetic data through the launch review. Phase 3 includes a local encrypted export store. Payment links and QR collection belong to Phase 4. External OTP/email, live gateways, provider messaging, production backups and launch review are not configured. PostgreSQL 19 is newer than the versions verified by the Boot-managed Flyway release. Local migration tests are required on each schema change. See the PR for current test results and outstanding scope.

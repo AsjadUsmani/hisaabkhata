@@ -47,6 +47,7 @@ class Security {
             a ->
                 a.requestMatchers(
                         "/actuator/health",
+                        "/api/v1/public/**",
                         "/actuator/health/**",
                         "/api/v1/auth/csrf",
                         "/api/v1/auth/passkeys/options",
@@ -77,6 +78,13 @@ class Security {
                     problem(res, 400, "KEY_REQUIRED");
                     return;
                   }
+                }
+                if (path.startsWith("/api/v1/public/")) {
+                  res.setHeader("Cache-Control", "private, no-store");
+                  res.setHeader("Referrer-Policy", "no-referrer");
+                  res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+                  chain.doFilter(req, res);
+                  return;
                 }
                 var actor = sessions.identify(req);
                 if (actor.isPresent()) {

@@ -100,7 +100,7 @@ class Ledger {
     if (snapshot != null && (snapshot < 0 || snapshot > row.sequence()))
       throw new Failure(400, "INVALID_INPUT");
     return statements.read(
-        m,
+        m.business(),
         accountId,
         snapshot == null ? row.sequence() : snapshot,
         PeriodFilter.of(preset, from, to, LocalDate.now(ZONE)),
