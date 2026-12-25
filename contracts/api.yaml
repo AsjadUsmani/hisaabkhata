@@ -2865,6 +2865,43 @@ paths:
                 $ref: '#/components/schemas/ReceiptPage'
         default:
           $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payments/{paymentId}/reversals:
+    post:
+      operationId: reverseDeposit
+      summary: Reverse deposit
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptCorrection'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentReceipt'
+        default:
+          $ref: '#/components/responses/Failure'
   /businesses/{businessId}/counter-qr:
     get:
       operationId: readCounterQr
@@ -4198,6 +4235,8 @@ components:
           enum:
           - UPI
           - SANDBOX
+        reversed:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -4209,6 +4248,7 @@ components:
       - pendingPaise
       - reference
       - mode
+      - reversed
       - createdAt
     Phone:
       type: string
@@ -4437,6 +4477,16 @@ components:
           format: date
       required:
       - reason
+    ReceiptCorrection:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - reason
     ReceiptPage:
       type: object
       additionalProperties: false
@@ -4651,6 +4701,8 @@ components:
           type: string
           format: uuid
         accountId: *id014
+        accountName: &id016
+          type: string
         mode:
           type: string
           enum:
@@ -4680,8 +4732,7 @@ components:
           format: date-time
         qr:
           $ref: '#/components/schemas/UpiCode'
-        checkoutUrl: &id016
-          type: string
+        checkoutUrl: *id016
         lastEvent: *id016
       required:
       - id

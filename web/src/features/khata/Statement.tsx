@@ -79,12 +79,14 @@ export function Statement({
   path,
   manage,
   canExport,
+  payments,
   back,
   edit,
 }: {
   path: Path;
   manage: boolean;
   canExport: boolean;
+  payments: (a: Account) => void;
   back: () => void;
   edit: (a: Account) => void;
 }) {
@@ -253,6 +255,11 @@ export function Statement({
         </div>
         <Amount supplier={supplier} value={a.balance.signedPaise} />
       </div>
+      {manage && !supplier && !a.archived && (
+        <Button variant="outline" onClick={() => payments(a)}>
+          Request payment
+        </Button>
+      )}
       {a.oldestDue && (
         <p className="dueDate">
           {a.oldestDue < indiaDay() ? "Overdue since" : "Next due"}{" "}
@@ -344,6 +351,7 @@ export function Statement({
         <>
           <Breakdown summary={first.summary} supplier={supplier} />
           <StatementTools
+            supplier={supplier}
             key={[first.snapshot, first.from, first.to, filter.mode].join("/")}
             path={path}
             page={first}
@@ -407,6 +415,9 @@ export function Statement({
                   </summary>
                   <div className="entryInfo">
                     {row.reason && <p>{row.reason}</p>}
+                    {row.managedReceipt && (
+                      <small>Linked receipt · Managed in Payments</small>
+                    )}
                     {row.note && <p>{row.note}</p>}
                     {row.dueDate && <p>Due {readable(row.dueDate)}</p>}
                     {row.reference && <p>Reference {row.reference}</p>}
@@ -419,7 +430,8 @@ export function Statement({
                     </small>
                     {!a.archived &&
                       row.type !== "REVERSAL" &&
-                      !row.reversed && (
+                      !row.reversed &&
+                      !row.managedReceipt && (
                         <div className="row">
                           {outgoing && (
                             <Button

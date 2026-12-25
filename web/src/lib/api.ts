@@ -18,6 +18,20 @@ export const command = (key = crypto.randomUUID()) => ({
   header: { "Idempotency-Key": key },
 });
 const messages: Record<string, string> = {
+  REQUEST_CLOSED:
+    "This request is closed. Refresh the payment to see its status.",
+  DUE_CHANGED:
+    "The balance has changed. Request an updated statement from the business.",
+  MANAGED_RECEIPT:
+    "This receipt is linked to a payment request. Review it in Payments.",
+  SANDBOX_DISABLED: "The test gateway is off. Ask the owner to check Payments.",
+  UPI_REQUIRED: "Add a UPI ID in Business settings first.",
+  REFERENCE_USED:
+    "This reference already belongs to a deposit. Check the original receipt.",
+  REFUND_LIMIT:
+    "The refund exceeds the remaining amount. Refresh to check pending refunds.",
+  MATCHING_RECEIPT:
+    "A similar UPI receipt exists. Review the ledger before confirming.",
   FILE_UNAVAILABLE:
     "This file is unavailable. Check your permissions and retry.",
   EXPORT_WAITING:

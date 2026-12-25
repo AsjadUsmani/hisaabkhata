@@ -1224,6 +1224,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/businesses/{businessId}/payments/{paymentId}/reversals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse deposit */
+        post: operations["reverseDeposit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/businesses/{businessId}/counter-qr": {
         parameters: {
             query?: never;
@@ -1778,6 +1795,7 @@ export interface components {
             reference: string;
             /** @enum {string} */
             mode: "UPI" | "SANDBOX";
+            reversed: boolean;
             /** Format: date-time */
             createdAt: string;
         };
@@ -1859,6 +1877,9 @@ export interface components {
             /** Format: date */
             entryDate?: string;
         };
+        ReceiptCorrection: {
+            reason: string;
+        };
         ReceiptPage: {
             items: components["schemas"]["PaymentReceipt"][];
             /** Format: uuid */
@@ -1939,6 +1960,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             accountId?: string;
+            accountName?: string;
             /** @enum {string} */
             mode: "UPI" | "SANDBOX";
             amountPaise: string;
@@ -4461,6 +4483,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReceiptPage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    reverseDeposit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptCorrection"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentReceipt"];
                 };
             };
             default: components["responses"]["Failure"];

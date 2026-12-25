@@ -455,6 +455,9 @@ class FoundationTest extends IntegrationSupport {
     }
     var list = staff.get(root + "/accounts", 200);
     staff.get(root + "/reports/RECEIVE_PAY", 403);
+    staff.get(root + "/gateway", 403);
+    staff.get(root + "/payment-requests", 403);
+    staff.post(account + "/payment-requests", Map.of("amountPaise", "1", "mode", "UPI"), 403);
     staff.get(root + "/disputes", 403);
     staff.get(account + "/share-links", 403);
     staff.post(

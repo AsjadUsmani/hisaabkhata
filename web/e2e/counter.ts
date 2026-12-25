@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-export async function counter(page: Page) {
+export async function counter(page: Page, upi = false) {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const field = (name: string) => page.getByLabel(name, { exact: true });
@@ -35,6 +35,7 @@ export async function counter(page: Page) {
   await field("Business name").fill("Sharma Stores");
   await field("Business type").fill("Retail");
   await button("Continue").click();
+  if (upi) await field("UPI ID (optional)").fill("example@bank");
   await button("Create business").click();
   await button("Add account").click();
   await field("Name").fill("Anjali Patel");

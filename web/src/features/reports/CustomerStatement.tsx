@@ -9,6 +9,7 @@ import { Brand, Theme, Button, Loading, Alert, useTask } from "@/components/ui";
 import { api, check, command, explain, ApiError, type Models } from "@/lib/api";
 import { rupees } from "@/lib/money";
 import { Amount, type Entry, labels, useCommand } from "../khata/shared";
+import { PublicPay } from "../payments/common";
 import { Download } from "./Download";
 import { period, readable } from "./period";
 const storageKey = "hd-statement-id";
@@ -169,6 +170,11 @@ function Statement({ linkId }: { linkId: string }) {
           was when shared.
         </p>
       </div>
+      {first.allowPayment &&
+        !first.supplier &&
+        BigInt(first.summary.closingPaise) > 0n && (
+          <PublicPay due={first.summary.closingPaise} linkId={linkId} />
+        )}
       {first.allowPdf && <Download linkId={linkId} />}
       <div>
         <h2>Entries</h2>

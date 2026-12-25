@@ -154,6 +154,16 @@ class PaymentApi {
     return events.history(member(a, businessId), requestId, cursor, limit);
   }
 
+  @PostMapping(B + "/payments/{paymentId}/reversals")
+  Receipt reverse(
+      @AuthenticationPrincipal Actor a,
+      @PathVariable UUID businessId,
+      @PathVariable UUID paymentId,
+      @RequestHeader(K) UUID key,
+      @Valid @RequestBody Correction input) {
+    return p.reverse(member(a, businessId), paymentId, input, key);
+  }
+
   @PostMapping(B + "/payments/{paymentId}/refunds")
   @ResponseStatus(HttpStatus.ACCEPTED)
   Pending refund(

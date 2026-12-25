@@ -18,17 +18,20 @@ create table payment_requests(
  check(expires_at>created_at), check((mode='UPI')=(destination is not null))
 );
 create index account_requests on payment_requests(business_id,account_id,created_at desc,id);
+create index recent_requests on payment_requests(business_id,created_at desc,id desc);
 create table payments (
  business_id uuid not null,id uuid not null,request_id uuid not null,account_id uuid not null,
  mode text not null check(mode in ('UPI','SANDBOX')), amount bigint not null check(amount>0),
  reference_digest text not null, reference_value text not null, entry_id uuid not null, current_entry uuid not null,
  refunded bigint not null default 0 check(refunded between 0 and amount),
  created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
- primary key(business_id,id),unique(business_id,mode,reference_digest),unique(business_id,entry_id),
+ reversed_at timestamptz,check(reversed_at is null or mode='UPI'),
+ primary key(business_id,id),unique(business_id,entry_id),
  foreign key(business_id,request_id,account_id) references payment_requests(business_id,id,account_id),
  foreign key(business_id,account_id,entry_id) references ledger_entries,
  foreign key(business_id,account_id,current_entry) references ledger_entries
 );
+create unique index active_receipt_reference on payments(business_id,mode,reference_digest) where reversed_at is null;
 create index request_payments on payments(business_id,request_id,id);
 create index payment_entry on payments(business_id,current_entry);
 create table refunds(

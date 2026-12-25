@@ -10,7 +10,7 @@ export default {
   async headers() {
     return [
       {
-        source: "/s",
+        source: "/:page(s|pay)",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Cache-Control", value: "private, no-store" },

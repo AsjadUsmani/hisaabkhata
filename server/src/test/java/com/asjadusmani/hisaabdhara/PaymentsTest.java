@@ -116,6 +116,36 @@ class PaymentsTest extends IntegrationSupport {
   }
 
   @Test
+  void manualCorrectionIsAuditedAndNeverReopensAnOldQr() throws Exception {
+    var r = request("UPI");
+    var body = Map.of("amountPaise", "80050", "reference", "UTR0000001", "checkedBank", true);
+    var receipt = owner.post(path(r) + "/confirmations", body, 201);
+    balance("0");
+    String reverse = root + "/payments/" + receipt.get("id").asString() + "/reversals";
+    var reason = Map.of("reason", "Booked against wrong customer");
+    var key = UUID.randomUUID();
+    owner.post(reverse, Map.of("reason", "  "), 400);
+    var result = owner.send("POST", reverse, reason, key, 200);
+    assertTrue(result.get("reversed").asBoolean());
+    assertEquals(result, owner.send("POST", reverse, reason, key, 200));
+    owner.post(reverse, reason, 409);
+    var closed = owner.get(path(r), 200);
+    assertEquals("CANCELLED", closed.get("state").asString());
+    assertFalse(closed.has("qr"));
+    balance("80050");
+    var next = request("UPI");
+    owner.post(path(next) + "/confirmations", body, 201);
+    balance("0");
+    var first = owner.get(root + "/payment-requests?limit=1", 200);
+    assertEquals(next.get("id"), first.at("/items/0/id"));
+    assertTrue(first.at("/items/0/accountName").isString());
+    var older =
+        owner.get(
+            root + "/payment-requests?limit=1&cursor=" + first.get("nextCursor").asString(), 200);
+    assertEquals(r.get("id"), older.at("/items/0/id"));
+  }
+
+  @Test
   void manualReceiptCanAttachWithoutASecondPosting() throws Exception {
     var r = request("UPI");
     var previous =
@@ -304,6 +334,98 @@ class PaymentsTest extends IntegrationSupport {
     outsider.register();
     outsider.get(path(r), 404);
     owner.post(path(r) + "/cancel", null, 200);
+    assertEquals("REVIEW", sendEvent(event(r, "80050"), false, 0, 200));
+    balance("80050");
+  }
+
+  private Client guest(boolean allowed) throws Exception {
+    var link =
+        owner.post(
+            account + "/share-links",
+            Map.of(
+                "from",
+                "2026-01-01",
+                "to",
+                "2026-01-31",
+                "allowPdf",
+                false,
+                "allowDispute",
+                false,
+                "allowPayment",
+                allowed,
+                "expiresAt",
+                Instant.now().plusSeconds(3600)),
+            201);
+    var c = new Client();
+    c.statement =
+        c.post("/public/sessions", Map.of("token", link.get("url").asString().split("#")[1]), 201)
+            .get("linkId")
+            .asString();
+    return c;
+  }
+
+  @Test
+  void publicRequestsRespectFrozenAndCurrentDuesAndRevocation() throws Exception {
+    var path = "/public/payment-requests";
+    var body = Map.of("mode", "SANDBOX", "amountPaise", "80050");
+    guest(false).post(path, body, 403);
+    var c = guest(true);
+    assertTrue(c.get("/public/statement", 200).get("allowPayment").asBoolean());
+    c.post(path, Map.of("mode", "UPI", "amountPaise", "80051"), 409);
+    var key = UUID.randomUUID();
+    var r = c.send("POST", path, body, key, 201);
+    assertFalse(r.has("accountId"));
+    assertFalse(r.has("accountName"));
+    assertEquals(r.get("id"), c.send("POST", path, body, key, 201).get("id"));
+    String view = path + "/" + r.get("id").asString();
+    c.get(view, 200);
+    guest(true).get(view, 404);
+    owner.post(
+        account + "/entries",
+        Map.of(
+            "amountPaise",
+            "50000",
+            "type",
+            "YOU_GOT",
+            "paymentMode",
+            "CASH",
+            "entryDate",
+            "2026-01-02"),
+        201);
+    c.post(path, body, 409);
+    owner.post(account + "/share-links/" + c.statement + "/revoke", null, 204);
+    c.get(view, 404);
+    c.post("/public/checkout", Map.of("token", token(r)), 404);
+    c.post(
+        "/public/checkout/attempts",
+        Map.of("token", token(r), "amountPaise", "1", "outcome", "SUCCESS"),
+        404);
+    balance("30050");
+  }
+
+  @Test
+  void expiredRequestsRejectAttemptsAndFlagLateSuccess() throws Exception {
+    var r = request("SANDBOX");
+    try (var c = db.getConnection()) {
+      c.setAutoCommit(false);
+      var bound = c.prepareStatement("select set_config('hd.business',?,true)");
+      bound.setString(1, b);
+      bound.execute();
+      var update =
+          c.prepareStatement(
+              "update payment_requests set created_at=now()-interval '2"
+                  + " hours',expires_at=now()-interval '1 hour' where business_id=? and id=?");
+      update.setObject(1, UUID.fromString(b));
+      update.setObject(2, UUID.fromString(r.get("id").asString()));
+      assertEquals(1, update.executeUpdate());
+      c.commit();
+    }
+    assertEquals("EXPIRED", owner.get(path(r), 200).get("state").asString());
+    new Client()
+        .post(
+            "/public/checkout/attempts",
+            Map.of("token", token(r), "amountPaise", "1", "outcome", "SUCCESS"),
+            409);
     assertEquals("REVIEW", sendEvent(event(r, "80050"), false, 0, 200));
     balance("80050");
   }

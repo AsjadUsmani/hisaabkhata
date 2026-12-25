@@ -74,6 +74,15 @@ public class PostingService {
         });
   }
 
+  public Posting reverseDeposit(Member m, UUID account, UUID entry, String reason) {
+    m.owner();
+    var row = book.find(m, account, true);
+    var previous = statements.get(m, account, row.sequence(), entry);
+    if (!"YOU_GOT".equals(previous.type()) || !"UPI".equals(previous.paymentMode()))
+      throw invalid();
+    return commit(m, row, entry, new Reason(reason, LocalDate.now(ZONE)), null, true);
+  }
+
   // The payment module holds the request and receipt locks. Partial refunds reverse
   // the prior receipt and post only the retained amount, in one ledger group.
   public Posting refund(

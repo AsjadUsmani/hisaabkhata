@@ -13,8 +13,16 @@ type Props = {
   mode?: Models["Mode"];
   manage: boolean;
   canExport: boolean;
+  supplier: boolean;
 };
-export function StatementTools({ path, page, mode, manage, canExport }: Props) {
+export function StatementTools({
+  path,
+  page,
+  mode,
+  manage,
+  canExport,
+  supplier,
+}: Props) {
   const [show, setShow] = useState(false);
   if (!manage && !canExport) return null;
   return (
@@ -46,7 +54,9 @@ export function StatementTools({ path, page, mode, manage, canExport }: Props) {
           />
         )}
       </div>
-      {manage && show && <Shares path={path} page={page} filtered={!!mode} />}
+      {manage && show && (
+        <Shares supplier={supplier} path={path} page={page} filtered={!!mode} />
+      )}
     </section>
   );
 }
@@ -55,13 +65,16 @@ function Shares({
   path,
   page,
   filtered,
+  supplier,
 }: {
   path: Path;
   page: Models["EntryPage"];
   filtered: boolean;
+  supplier: boolean;
 }) {
   const [days, duration] = useState(7),
     [pdf, allowPdf] = useState(true),
+    [payment, allowPayment] = useState(false),
     [dispute, allowDispute] = useState(true);
   const [created, setCreated] = useState<Models["ShareLink"]>(),
     [notice, say] = useState("");
@@ -93,6 +106,7 @@ function Shares({
           to,
           snapshot,
           allowPdf: pdf,
+          allowPayment: payment,
           allowDispute: dispute,
           expiresAt: new Date(Date.now() + days * 86400000).toISOString(),
         },
@@ -201,6 +215,16 @@ function Shares({
             />{" "}
             Allow entry disputes
           </label>
+          {!supplier && BigInt(page.summary.closingPaise) > 0n && (
+            <label className="permission">
+              <input
+                type="checkbox"
+                checked={payment}
+                onChange={(e) => allowPayment(e.target.checked)}
+              />{" "}
+              Allow payment requests
+            </label>
+          )}
           <Button busy={task.busy} onClick={create}>
             Create link
           </Button>
@@ -239,6 +263,7 @@ function Shares({
                 <small>
                   {link.allowPdf ? "PDF allowed" : "View only"} ·{" "}
                   {link.allowDispute ? "Disputes allowed" : "Disputes off"}
+                  {link.allowPayment && " · Payments enabled"}
                 </small>
               </div>
               {link.state === "ACTIVE" && (

@@ -72,6 +72,7 @@ class Payments {
   record Order(
       UUID id,
       UUID account,
+      String accountName,
       UUID link,
       Mode mode,
       long amount,
@@ -85,6 +86,7 @@ class Payments {
   record View(
       UUID id,
       UUID accountId,
+      String accountName,
       Mode mode,
       String amountPaise,
       String receivedPaise,
@@ -104,6 +106,7 @@ class Payments {
       String pendingPaise,
       String reference,
       Mode mode,
+      boolean reversed,
       Instant createdAt) {}
 
   record Page<T>(List<T> items, UUID nextCursor) {}
@@ -293,6 +296,34 @@ class Payments {
     return view(b, o, link != null, true);
   }
 
+  private static final String ORDERS =
+      """
+      select r.*,c.display_name,
+        (select coalesce(sum(amount),0) from payments p where p.business_id=r.business_id and p.request_id=r.id and p.reversed_at is null) as gross,
+        (select coalesce(sum(refunded),0) from payments p where p.business_id=r.business_id and p.request_id=r.id) as refunds,
+        (select outcome from payment_events e where e.business_id=r.business_id and e.request_id=r.id order by e.created_at desc,e.id desc limit 1) as outcome
+      from payment_requests r
+      join accounts a on a.business_id=r.business_id and a.id=r.account_id
+      join customers c on c.business_id=a.business_id and c.id=a.customer_id
+      where r.business_id=?
+      """;
+
+  private Order row(java.sql.ResultSet r, int position) throws java.sql.SQLException {
+    return new Order(
+        r.getObject("id", UUID.class),
+        r.getObject("account_id", UUID.class),
+        r.getString("display_name"),
+        r.getObject("link_id", UUID.class),
+        Mode.valueOf(r.getString("mode")),
+        r.getLong("requested"),
+        r.getTimestamp("expires_at").toInstant(),
+        r.getTimestamp("cancelled_at") != null,
+        r.getString("destination"),
+        r.getLong("gross"),
+        r.getLong("refunds"),
+        r.getString("outcome"));
+  }
+
   Order read(UUID b, UUID id, boolean lock) {
     if (lock)
       db.sql("select id from payment_requests where business_id=? and id=? for update")
@@ -300,29 +331,9 @@ class Payments {
           .query(UUID.class)
           .optional()
           .orElseThrow(Failure::hidden);
-    return db.sql(
-            """
-            select r.*,
-            (select coalesce(sum(amount),0) from payments p where p.business_id=r.business_id and p.request_id=r.id) as gross,
-            (select coalesce(sum(refunded),0) from payments p where p.business_id=r.business_id and p.request_id=r.id) as refunds,
-            (select outcome from payment_events e where e.business_id=r.business_id and e.request_id=r.id order by e.created_at desc,e.id desc limit 1) as outcome
-            from payment_requests r where business_id=? and id=?
-            """)
+    return db.sql(ORDERS + " and r.id=?")
         .params(b, id)
-        .query(
-            (r, i) ->
-                new Order(
-                    id,
-                    r.getObject("account_id", UUID.class),
-                    r.getObject("link_id", UUID.class),
-                    Mode.valueOf(r.getString("mode")),
-                    r.getLong("requested"),
-                    r.getTimestamp("expires_at").toInstant(),
-                    r.getTimestamp("cancelled_at") != null,
-                    r.getString("destination"),
-                    r.getLong("gross"),
-                    r.getLong("refunds"),
-                    r.getString("outcome")))
+        .query(this::row)
         .optional()
         .orElseThrow(Failure::hidden);
   }
@@ -360,6 +371,7 @@ class Payments {
     return new View(
         o.id(),
         limited ? null : o.account(),
+        limited ? null : o.accountName(),
         o.mode(),
         "" + o.amount(),
         "" + o.received(),
@@ -377,12 +389,15 @@ class Payments {
     var b = m.business();
     size(limit);
     if (from != null && to != null && from.isAfter(to)) throw invalid();
-    var ids =
+    var rows =
         db.sql(
-                """
-                select id from payment_requests where business_id=? and (?::uuid is null or account_id=?)
-                and created_at>=? and created_at<? and id>? order by id limit ?
-                """)
+                ORDERS
+                    + """
+                    and (?::uuid is null or r.account_id=?)
+                    and r.created_at>=? and r.created_at<?
+                    and (?::uuid is null or (r.created_at,r.id)<(select created_at,id from payment_requests where business_id=? and id=?))
+                    order by r.created_at desc,r.id desc limit ?
+                    """)
             .params(
                 b,
                 account,
@@ -394,14 +409,13 @@ class Payments {
                     .plusDays(1)
                     .atStartOfDay(Journal.ZONE)
                     .toOffsetDateTime(),
-                start(cursor),
+                cursor,
+                b,
+                cursor,
                 limit + 1)
-            .query(UUID.class)
+            .query(this::row)
             .list();
-    return page(
-        ids.stream().map(id -> view(b, read(b, id, false), false, false)).toList(),
-        limit,
-        View::id);
+    return page(rows.stream().map(o -> view(b, o, false, false)).toList(), limit, View::id);
   }
 
   View cancel(Member m, UUID id, UUID key) {
@@ -441,6 +455,7 @@ class Payments {
         r.getString("pending"),
         vault.open("receipt/" + id, r.getString("reference_value")),
         Mode.valueOf(r.getString("mode")),
+        r.getTimestamp("reversed_at") != null,
         r.getTimestamp("created_at").toInstant());
   }
 
@@ -542,12 +557,51 @@ class Payments {
     return receipt(b, id, false);
   }
 
+  record Correction(@NotBlank @Size(max = 300) String reason) {}
+
+  Receipt reverse(Member m, UUID payment, Correction input, UUID key) {
+    m.owner();
+    var b = m.business();
+    return once.run(
+        m.user(),
+        b,
+        key,
+        "reverse-deposit/" + payment,
+        input,
+        Receipt.class,
+        () -> {
+          UUID request =
+              db.sql("select request_id from payments where business_id=? and id=?")
+                  .params(b, payment)
+                  .query(UUID.class)
+                  .optional()
+                  .orElseThrow(Failure::hidden);
+          var order = read(b, request, true);
+          var receipt = receipt(b, payment, true);
+          if (receipt.mode() != Mode.UPI || receipt.reversed()) throw conflict("MANAGED_RECEIPT");
+          ledger.reverseDeposit(m, order.account(), receipt.entryId(), input.reason());
+          db.sql(
+                  "update payments set reversed_at=now(),updated_at=now() where business_id=? and"
+                      + " id=?")
+              .params(b, payment)
+              .update();
+          // A correction must never reactivate a QR that the customer has already used.
+          db.sql(
+                  "update payment_requests set cancelled_at=coalesce(cancelled_at,now()) where"
+                      + " business_id=? and id=?")
+              .params(b, request)
+              .update();
+          scope.audit(m, "UPI_REVERSED", payment);
+          return receipt(b, payment, false);
+        });
+  }
+
   UUID record(Member m, Order o, long amount, String ref, UUID existing, LocalDate day) {
     var b = m.business();
     String hash = vault.digest("payment/" + b + "/" + ref);
     if (db.sql(
             "select exists(select 1 from payments where business_id=? and mode=? and"
-                + " reference_digest=?)")
+                + " reference_digest=? and reversed_at is null)")
         .params(b, o.mode().name(), hash)
         .query(Boolean.class)
         .single()) throw conflict("REFERENCE_USED");
