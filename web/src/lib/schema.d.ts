@@ -700,6 +700,666 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/businesses/{businessId}/reports/{reportType}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a scoped report with entry drill-down */
+        get: operations["getReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue an authorised export
+         * @description An export grant is required. Recheck scope for every download. Use the original server-issued snapshot.
+         */
+        post: operations["requestExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/exports/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read export progress */
+        get: operations["getExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/exports/{jobId}/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue an expiring export link after a new access check */
+        post: operations["downloadExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/share-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List link metadata without bearer tokens */
+        get: operations["listShares"];
+        put?: never;
+        /** Create an expiring scoped statement link */
+        post: operations["createShare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/share-links/{linkId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke the link and its open sessions */
+        post: operations["revokeShare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List customer disagreements */
+        get: operations["listDisputes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/disputes/{disputeId}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve a dispute without modifying entries */
+        post: operations["decideDispute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange a share token for a limited HttpOnly session */
+        post: operations["openStatement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read only visible entries and public business data */
+        get: operations["readSharedStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/statement/disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispute one visible entry */
+        post: operations["raiseDispute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/statement/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a mediated statement PDF */
+        post: operations["requestPublicPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/statement/pdf/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read scoped PDF job and protected download when ready
+         * @description The returned path when ready requires the same live share and an unexpired, unrevoked cookie. Never return a raw storage URL.
+         */
+        get: operations["readPublicPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/statement/pdf/{jobId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream the PDF after checking revocation and expiry */
+        get: operations["downloadPublicPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/reports/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get report access */
+        get: operations["getReportAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/reports/{reportType}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get report entries */
+        get: operations["getReportEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/exports/{jobId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download export content
+         * @description Pass the short-lived HttpOnly cookie issued by downloadExport. Current permissions apply.
+         */
+        get: operations["downloadExportContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/gateway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read masked gateway settings */
+        get: operations["getGateway"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Enable or pause the local sandbox */
+        patch: operations["setGateway"];
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/payment-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a manual UPI QR or hosted payment */
+        post: operations["createPaymentRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payment-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payment requests */
+        get: operations["listPaymentRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payment-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read current payment status */
+        get: operations["getPaymentRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payment-requests/{requestId}/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record an owner-verified manual UPI deposit */
+        post: operations["confirmDeposit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payment-requests/{requestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close a payment request without reversing receipts */
+        post: operations["cancelPaymentRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payments/{paymentId}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a refund pending provider confirmation */
+        post: operations["requestRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/reconciliations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a provider reconciliation */
+        post: operations["reconcile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/payment-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a request within the shared account scope */
+        post: operations["startPublicPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/payment-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show only a payment belonging to this share */
+        get: operations["getPublicPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webhooks/payments/{provider}/{endpointId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept a signed payments callback
+         * @description Sandbox only. Reject expired timestamps, wrong endpoint, environment, amount, currency and altered bodies.
+         */
+        post: operations["receivePaymentEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/jobs/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read permitted job status */
+        get: operations["getJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payment-requests/{requestId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read related payments, posting references and refund totals */
+        get: operations["listReceipts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payments/{paymentId}/reversals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse deposit */
+        post: operations["reverseDeposit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/counter-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read counter qr */
+        get: operations["readCounterQr"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payment-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get payment options */
+        get: operations["getPaymentOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/payment-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public payment options */
+        get: operations["getPublicPaymentOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read sandbox checkout */
+        post: operations["readSandboxCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/checkout/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit test transfer */
+        post: operations["submitTestTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payment-requests/{requestId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get payment history */
+        get: operations["getPaymentHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/payment-requests/{requestId}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find matching receipts */
+        post: operations["findMatchingReceipts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -852,6 +1512,14 @@ export interface components {
             account: components["schemas"]["AccountSettings"];
             confirmDuplicate?: boolean;
         };
+        Deposit: {
+            amountPaise: string;
+            reference: string;
+            checkedBank: boolean;
+            /** Format: uuid */
+            existingEntryId?: string;
+            separateDeposit?: boolean;
+        };
         Device: {
             /** Format: uuid */
             id: string;
@@ -865,6 +1533,39 @@ export interface components {
         DevicePage: {
             items: components["schemas"]["Device"][];
             nextCursor?: string;
+        };
+        Dispute: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entryId: string;
+            /** @enum {string} */
+            state: "OPEN" | "UNDER_REVIEW" | "RESOLVED" | "DECLINED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            accountId?: string;
+            name?: string;
+            reason?: string;
+            decision?: string;
+            deltaPaise?: components["schemas"]["Total"];
+            /** Format: date */
+            entryDate?: string;
+        };
+        DisputeInput: {
+            /** Format: uuid */
+            entryId: string;
+            reason: string;
+        };
+        /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
+        DisputePage: {
+            items: components["schemas"]["Dispute"][];
+            nextCursor?: string;
+        };
+        Download: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         EmailOnly: {
             /** Format: email */
@@ -896,6 +1597,7 @@ export interface components {
             runningBalancePaise: components["schemas"]["Total"];
             paymentMode?: components["schemas"]["Mode"];
             reversed: boolean;
+            managedReceipt: boolean;
         };
         /**
          * @description Server validates account kind and derives sign. OPENING requires direction. Settlement requires mode, with FIFO by default. Manual allocation requires unique open dues, positive sums, no overflow and oldest-first handling of the remainder. No client-generated reversal, gateway receipt or refund is accepted.
@@ -936,6 +1638,25 @@ export interface components {
             nextCursor?: string;
             summary: components["schemas"]["Summary"];
             snapshot: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+        };
+        EventAck: {
+            status: string;
+        };
+        ExportFilters: {
+            preset?: components["schemas"]["Preset"];
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: uuid */
+            staffId?: string;
+            /** Format: uuid */
+            accountId?: string;
+            mode?: components["schemas"]["Mode"];
         };
         FieldIssue: {
             field: string;
@@ -961,10 +1682,53 @@ export interface components {
             favourite: boolean;
             pinned: boolean;
         };
+        GatewayConfig: {
+            enabled: boolean;
+            available: boolean;
+            version: number;
+            /** Format: uuid */
+            endpoint?: string;
+        };
+        GatewayToggle: {
+            enabled: boolean;
+        };
         /** @enum {string} */
         Grant: "VIEW_TOTALS" | "EXPORT" | "REVERSE_ENTRIES" | "MANAGE_REMINDERS";
+        HistoryPage: {
+            items: components["schemas"]["PaymentHistory"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        Job: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "PENDING" | "RUNNING" | "READY" | "FAILED" | "CANCELLED" | "NEEDS_REVIEW";
+            errorCode?: string;
+        };
         /** @enum {string} */
         Language: "en" | "hi" | "mr";
+        LinkInput: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            allowPdf: boolean;
+            allowDispute: boolean;
+            /** @description If supplied, fail when new entries have arrived since preview. */
+            snapshot?: string;
+            /** @default false */
+            allowPayment: boolean;
+        };
+        MatchingEntry: {
+            /** Format: uuid */
+            entryId: string;
+            /** Format: date */
+            date: string;
+            reference?: string;
+        };
         Member: {
             /** Format: uuid */
             id: string;
@@ -995,6 +1759,46 @@ export interface components {
          * @example 90000
          */
         Paise: string;
+        PaymentCreate: {
+            /** @enum {string} */
+            mode: "UPI" | "SANDBOX";
+            amountPaise: string;
+            minutes?: number;
+        };
+        PaymentHistory: {
+            /** Format: uuid */
+            eventId: string;
+            kind: string;
+            outcome: string;
+            amountPaise: string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        PaymentOptions: {
+            upi: boolean;
+            sandbox: boolean;
+        };
+        PaymentPending: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            state: "PENDING" | "DEFERRED";
+        };
+        PaymentReceipt: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entryId: string;
+            amountPaise: string;
+            refundedPaise: string;
+            pendingPaise: string;
+            reference: string;
+            /** @enum {string} */
+            mode: "UPI" | "SANDBOX";
+            reversed: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
         /** @description Normalised phone number with country code. */
         Phone: string;
         Pin: {
@@ -1064,18 +1868,208 @@ export interface components {
             remindersAllowed?: boolean;
             tags?: string[];
         };
+        PublicPdf: {
+            job: components["schemas"]["Job"];
+            downloadPath?: string;
+        };
         Reason: {
             reason: string;
             /** Format: date */
             entryDate?: string;
+        };
+        ReceiptCorrection: {
+            reason: string;
+        };
+        ReceiptPage: {
+            items: components["schemas"]["PaymentReceipt"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        ReconciliationJob: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            state: "PENDING" | "DONE" | "FAILED";
+            recovered: number;
+            flagged: number;
+        };
+        RefundRequest: {
+            amountPaise: string;
+            reason: string;
+        };
+        ReportDetail: {
+            /** Format: uuid */
+            accountId: string;
+            /** Format: uuid */
+            entryId: string;
+            name: string;
+            /** Format: date */
+            entryDate: string;
+            type: string;
+            contributionPaise: components["schemas"]["Total"];
+            deltaPaise: components["schemas"]["Total"];
+        };
+        /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
+        ReportDetailPage: {
+            items: components["schemas"]["ReportDetail"][];
+            nextCursor?: string;
+            snapshot: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+        };
+        /** @description Use the selected read snapshot and filters. Require accountId for statements. */
+        ReportExport: {
+            report: components["schemas"]["ReportType"];
+            /** @enum {string} */
+            format: "PDF" | "XLSX" | "CSV";
+            filters: components["schemas"]["ExportFilters"];
+            snapshot: string;
+        };
+        /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
+        ReportPage: {
+            items: components["schemas"]["ReportRow"][];
+            nextCursor?: string;
+            snapshot: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+        };
+        ReportRights: {
+            reports: boolean;
+            exports: boolean;
+        };
+        /** @description Opaque drilldown uses the same filters and immutable snapshot, with current permissions rechecked. */
+        ReportRow: {
+            label: string;
+            amountPaise: components["schemas"]["Total"];
+            drilldown: string;
+            count: number;
+        };
+        /** @enum {string} */
+        ReportType: "RECEIVE_PAY" | "COLLECTIONS_DAY" | "COLLECTIONS_MONTH" | "CASH_FLOW" | "AGEING" | "TOP_DEBTORS" | "PAYMENT_MODES" | "STAFF_ACTIVITY" | "STATEMENT";
+        RequestPage: {
+            items: components["schemas"]["RequestView"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        RequestView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId?: string;
+            accountName?: string;
+            /** @enum {string} */
+            mode: "UPI" | "SANDBOX";
+            amountPaise: string;
+            receivedPaise: string;
+            refundedPaise: string;
+            remainingPaise: string;
+            /** @enum {string} */
+            state: "OPEN" | "PARTIAL" | "PAID" | "OVERPAID" | "EXPIRED" | "CANCELLED" | "PARTLY_REFUNDED" | "REFUNDED";
+            /** Format: date-time */
+            expiresAt: string;
+            qr?: components["schemas"]["UpiCode"];
+            checkoutUrl?: string;
+            lastEvent?: string;
         };
         Reset: {
             token: string;
             /** Format: password */
             newPassword: string;
         };
+        Resolution: {
+            /** @enum {string} */
+            decision: "UNDER_REVIEW" | "RESOLVED" | "DECLINED";
+            reason: string;
+        };
         /** @enum {string} */
         Role: "OWNER" | "MANAGER" | "STAFF";
+        SandboxEvent: {
+            /** Format: uuid */
+            eventId: string;
+            /** Format: uuid */
+            endpoint: string;
+            /** @enum {string} */
+            environment: "TEST";
+            /** Format: uuid */
+            requestId: string;
+            /** @enum {string} */
+            kind: "SUCCESS" | "FAILED" | "REFUND" | "REFUND_FAILED";
+            paymentId: string;
+            /** Format: uuid */
+            refundId?: string;
+            amountPaise: string;
+            /** @enum {string} */
+            currency: "INR";
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        SandboxTicket: {
+            token: string;
+        };
+        /** @description Include the bearer URL only in the creation response. Never disclose secret material in list results or logs. If the original secret is lost, revoke the old share and generate another with a fresh command key. */
+        ShareLink: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @enum {string} */
+            state: "ACTIVE" | "REVOKED" | "EXPIRED";
+            /** Format: uri */
+            url?: string;
+            /** Format: date */
+            to: string;
+            allowPdf: boolean;
+            allowDispute: boolean;
+            /** Format: date */
+            from: string;
+            allowPayment: boolean;
+        };
+        /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
+        SharePage: {
+            items: components["schemas"]["ShareLink"][];
+            nextCursor?: string;
+        };
+        SharedEntry: {
+            /** Format: uuid */
+            id: string;
+            type: string;
+            /** Format: date */
+            entryDate: string;
+            deltaPaise: components["schemas"]["Total"];
+            runningBalancePaise: components["schemas"]["Total"];
+            publicDescription?: string;
+        };
+        SharedSession: {
+            /** Format: date-time */
+            expiresAt: string;
+            allowPdf: boolean;
+            allowDispute: boolean;
+            /** Format: uuid */
+            linkId: string;
+        };
+        /** @description The cursor is omitted on the final page. Any summary covers the entire authorised filter. */
+        SharedStatement: {
+            items: components["schemas"]["SharedEntry"][];
+            nextCursor?: string;
+            businessName: string;
+            balance: components["schemas"]["Balance"];
+            summary: components["schemas"]["Summary"];
+            snapshot: string;
+            supplier: boolean;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            allowPdf: boolean;
+            allowDispute: boolean;
+            allowPayment: boolean;
+        };
         /** @description Access and refresh secrets are set as secure HttpOnly cookies and never returned in JSON. */
         SignedIn: {
             user: components["schemas"]["User"];
@@ -1111,11 +2105,21 @@ export interface components {
             excludedNetPaise: components["schemas"]["Total"];
             closingPaise: components["schemas"]["Total"];
         };
+        TestAttempt: {
+            token: string;
+            amountPaise: string;
+            /** @enum {string} */
+            outcome: "SUCCESS" | "FAILED" | "MISSED";
+        };
         Token: {
             token: string;
         };
         /** @description Exact signed integer paise. Never a JSON floating point number. */
         Total: string;
+        UpiCode: {
+            uri: string;
+            image: string;
+        };
         User: {
             /** Format: uuid */
             id: string;
@@ -2578,6 +3582,1124 @@ export interface operations {
                 };
             };
             429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getReport: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+                preset?: components["schemas"]["Preset"];
+                from?: string;
+                to?: string;
+                snapshot?: string;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                reportType: "RECEIVE_PAY" | "COLLECTIONS_DAY" | "COLLECTIONS_MONTH" | "CASH_FLOW" | "AGEING" | "TOP_DEBTORS" | "PAYMENT_MODES" | "STAFF_ACTIVITY";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportPage"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    requestExport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportExport"];
+            };
+        };
+        responses: {
+            /** @description Accepted for processing. Completion is reported separately. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    downloadExport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Download"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    listShares: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharePage"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    createShare: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkInput"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLink"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    revokeShare: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Completed without a response body. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    listDisputes: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisputePage"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    decideDispute: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                disputeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Resolution"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dispute"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    openStatement: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Token"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSession"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    readSharedStatement: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header: {
+                "X-Statement": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedStatement"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    raiseDispute: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-Statement": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisputeInput"];
+            };
+        };
+        responses: {
+            /** @description Resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dispute"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    requestPublicPdf: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-Statement": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted for processing. Completion is reported separately. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    readPublicPdf: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Statement": string;
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPdf"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    downloadPublicPdf: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Statement": string;
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getReportAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRights"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getReportEntries: {
+        parameters: {
+            query: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+                snapshot: string;
+                drilldown: string;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                reportType: "RECEIVE_PAY" | "COLLECTIONS_DAY" | "COLLECTIONS_MONTH" | "CASH_FLOW" | "AGEING" | "TOP_DEBTORS" | "PAYMENT_MODES" | "STAFF_ACTIVITY";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDetailPage"];
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    downloadExportContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            429: components["responses"]["Throttled"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    getGateway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayConfig"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    setGateway: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GatewayToggle"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayConfig"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    createPaymentRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestView"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    listPaymentRequests: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+                accountId?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestPage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    getPaymentRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestView"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    confirmDeposit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Deposit"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentReceipt"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    cancelPaymentRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestView"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    requestRefund: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted for processing */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPending"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    reconcile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted for processing */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconciliationJob"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    startPublicPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-Statement": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestView"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    getPublicPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Statement": string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestView"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    receivePaymentEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-webhook-timestamp": string;
+            };
+            path: {
+                provider: "sandbox";
+                endpointId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxEvent"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAck"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    getJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconciliationJob"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    listReceipts: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptPage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    reverseDeposit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptCorrection"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentReceipt"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    readCounterQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpiCode"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    getPaymentOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOptions"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    getPublicPaymentOptions: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Statement": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOptions"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    readSandboxCheckout: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxTicket"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestView"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    submitTestTransfer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestAttempt"];
+            };
+        };
+        responses: {
+            /** @description Accepted for processing */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPending"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    getPaymentHistory: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryPage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    findMatchingReceipts: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Deposit"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingEntry"][];
+                };
+            };
             default: components["responses"]["Failure"];
         };
     };

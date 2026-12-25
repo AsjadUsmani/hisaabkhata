@@ -18,6 +18,32 @@ export const command = (key = crypto.randomUUID()) => ({
   header: { "Idempotency-Key": key },
 });
 const messages: Record<string, string> = {
+  REQUEST_CLOSED:
+    "This request is closed. Refresh the payment to see its status.",
+  DUE_CHANGED:
+    "The balance has changed. Request an updated statement from the business.",
+  MANAGED_RECEIPT:
+    "This receipt is linked to a payment request. Review it in Payments.",
+  SANDBOX_DISABLED: "The test gateway is off. Ask the owner to check Payments.",
+  UPI_REQUIRED: "Add a UPI ID in Business settings first.",
+  REFERENCE_USED:
+    "This reference already belongs to a deposit. Check the original receipt.",
+  REFUND_LIMIT:
+    "The refund exceeds the remaining amount. Refresh to check pending refunds.",
+  MATCHING_RECEIPT:
+    "A similar UPI receipt exists. Review the ledger before confirming.",
+  FILE_UNAVAILABLE:
+    "This file is unavailable. Check your permissions and retry.",
+  EXPORT_WAITING:
+    "The file is still being prepared. Retry to check the same request.",
+  NARROW_EXPORT: "Choose a shorter period to export up to 10,000 rows.",
+  STALE_STATEMENT:
+    "The ledger has changed. Reopen the account and review the statement before sharing.",
+  SNAPSHOT_EXPIRED:
+    "This report expired. Refresh the report to see current figures.",
+  INVALID_SNAPSHOT: "Refresh this view and try again.",
+  DISPUTE_CLOSED:
+    "The dispute has changed. Refresh to see the latest decision.",
   INVALID_RANGE: "Check the start and end of the range.",
   DUPLICATE: "This record already exists. Choose a different name.",
   ARCHIVED: "Restore this account before adding entries.",
@@ -92,7 +118,11 @@ api.use({
   async onResponse({ response, request, schemaPath }) {
     if (response.status === 423) window.dispatchEvent(new Event("hd:locked"));
     if (response.status === 403) csrf = undefined;
-    if (response.status === 401 && !schemaPath.startsWith("/auth/")) {
+    if (
+      response.status === 401 &&
+      !schemaPath.startsWith("/auth/") &&
+      !schemaPath.startsWith("/public/")
+    ) {
       try {
         await refresh();
       } catch {

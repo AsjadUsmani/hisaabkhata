@@ -16,7 +16,7 @@ import tools.jackson.databind.ObjectMapper;
 @RestController
 @RequestMapping("/api/v1/businesses")
 @Transactional
-class Businesses {
+public class Businesses {
   private final JdbcClient sql;
   private final Scope scope;
   private final Vault vault;
@@ -31,7 +31,7 @@ class Businesses {
     this.once = once;
   }
 
-  record Profile(
+  public record Profile(
       @NotBlank @Size(max = 100) String name,
       @NotBlank @Size(max = 60) String type,
       @Size(max = 500) String address,

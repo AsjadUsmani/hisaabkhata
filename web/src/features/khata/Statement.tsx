@@ -29,27 +29,8 @@ import {
 } from "./shared";
 import { type Action, EntryForm } from "./EntryForm";
 
-const ranges: Record<Models["Preset"], string> = {
-  TODAY: "Today",
-  YESTERDAY: "Yesterday",
-  LAST_7_DAYS: "Last 7 days",
-  LAST_30_DAYS: "Last 30 days",
-  THIS_MONTH: "This month",
-  LAST_MONTH: "Last month",
-  LAST_3_MONTHS: "Last 3 months",
-  LAST_6_MONTHS: "Last 6 months",
-  LAST_10_MONTHS: "Last 10 months",
-  LAST_12_MONTHS: "Last 12 months",
-  FINANCIAL_YEAR: "This financial year",
-  CUSTOM: "Custom range",
-};
-const readable = (day: string) =>
-  new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(day + "T00:00:00+05:30"));
+import { ranges, readable } from "../reports/period";
+import { StatementTools } from "../reports/ShareTools";
 type Filter = {
   preset?: Models["Preset"];
   from?: string;
@@ -97,11 +78,15 @@ function Breakdown({
 export function Statement({
   path,
   manage,
+  canExport,
+  payments,
   back,
   edit,
 }: {
   path: Path;
   manage: boolean;
+  canExport: boolean;
+  payments: (a: Account) => void;
   back: () => void;
   edit: (a: Account) => void;
 }) {
@@ -270,6 +255,11 @@ export function Statement({
         </div>
         <Amount supplier={supplier} value={a.balance.signedPaise} />
       </div>
+      {manage && !supplier && !a.archived && (
+        <Button variant="outline" onClick={() => payments(a)}>
+          Request payment
+        </Button>
+      )}
       {a.oldestDue && (
         <p className="dueDate">
           {a.oldestDue < indiaDay() ? "Overdue since" : "Next due"}{" "}
@@ -360,6 +350,15 @@ export function Statement({
       ) : (
         <>
           <Breakdown summary={first.summary} supplier={supplier} />
+          <StatementTools
+            supplier={supplier}
+            key={[first.snapshot, first.from, first.to, filter.mode].join("/")}
+            path={path}
+            page={first}
+            mode={filter.mode}
+            manage={manage}
+            canExport={canExport}
+          />
           {rows.length === 0 && (
             <div className="empty">
               <h3>
@@ -416,6 +415,9 @@ export function Statement({
                   </summary>
                   <div className="entryInfo">
                     {row.reason && <p>{row.reason}</p>}
+                    {row.managedReceipt && (
+                      <small>Linked receipt · Managed in Payments</small>
+                    )}
                     {row.note && <p>{row.note}</p>}
                     {row.dueDate && <p>Due {readable(row.dueDate)}</p>}
                     {row.reference && <p>Reference {row.reference}</p>}
@@ -428,7 +430,8 @@ export function Statement({
                     </small>
                     {!a.archived &&
                       row.type !== "REVERSAL" &&
-                      !row.reversed && (
+                      !row.reversed &&
+                      !row.managedReceipt && (
                         <div className="row">
                           {outgoing && (
                             <Button

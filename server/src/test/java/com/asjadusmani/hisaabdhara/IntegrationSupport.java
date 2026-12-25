@@ -2,17 +2,20 @@ package com.asjadusmani.hisaabdhara;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.asjadusmani.hisaabdhara.shared.Vault;
 import java.net.*;
 import java.net.http.*;
 import java.nio.file.*;
 import java.security.SecureRandom;
 import java.sql.DriverManager;
+import java.time.Clock;
 import java.util.*;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.test.context.*;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -32,6 +35,17 @@ abstract class IntegrationSupport {
   @Autowired DataSource db;
   @LocalServerPort int port;
   static final UUID ZERO = new UUID(0, 0);
+
+  // Every scenario starts on the same loopback address. Keep the real per-IP limit
+  // within each test and isolate only this test context's registration counter.
+  @BeforeEach
+  void isolateRegistrations(
+      @Autowired StringRedisTemplate redis, @Autowired Vault vault, @Autowired Clock clock) {
+    var minute = clock.instant().getEpochSecond() / 60;
+    for (String address : List.of("127.0.0.1", "0:0:0:0:0:0:0:1", "::1")) {
+      redis.delete("rate:register-ip:" + vault.digest(address) + ":" + minute);
+    }
+  }
 
   @DynamicPropertySource
   static void provision(DynamicPropertyRegistry props) throws Exception {
@@ -60,6 +74,7 @@ abstract class IntegrationSupport {
     final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
     final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
     String csrf;
+    String statement;
 
     Client() throws Exception {
       csrf = get("/auth/csrf", 200).get("token").asString();
@@ -84,6 +99,7 @@ abstract class IntegrationSupport {
       var req = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1" + path));
       if (key != null) req.header("Idempotency-Key", key.toString());
       if (csrf != null) req.header("X-CSRF-Token", csrf);
+      if (statement != null) req.header("X-Statement", statement);
       if (method.equals("PATCH") || path.endsWith("/archive") || path.endsWith("/restore"))
         req.header("If-Match", "\"" + version + "\"");
       var payload =

@@ -1,0 +1,87 @@
+.payments {
+  max-width: 740px;
+}
+.payments .inset,
+.publicBook .inset {
+  background: var(--tint);
+  padding: 16px;
+}
+.payments fieldset,
+.payments input,
+.payments select,
+.publicBook select {
+  min-width: 0;
+  max-width: 100%;
+}
+.paySummary {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.paySummary .spread {
+  gap: 8px;
+}
+.paySummary .money {
+  font-size: clamp(1.4rem, 5vw, 1.8rem);
+}
+.payStatus {
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.requestLine {
+  width: 100%;
+}
+.requestLine strong {
+  margin-inline-start: auto;
+  text-align: right;
+}
+.qrPanel {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.printCode {
+  background: white;
+  color: #142b40;
+  padding: 16px;
+  max-width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.printCode img {
+  height: auto;
+  max-width: 100%;
+  margin: auto;
+  image-rendering: pixelated;
+}
+.payments .field input,
+.payments .field select,
+.publicBook .field input,
+.publicBook .field select {
+  min-width: 0;
+  max-width: 100%;
+}
+@media print {
+  body:has(.printCode) * {
+    visibility: hidden;
+  }
+  body:has(.printCode) .printCode,
+  body:has(.printCode) .printCode * {
+    visibility: visible;
+  }
+  .printCode {
+    position: absolute;
+    top: 12mm;
+    left: 12mm;
+    width: 95mm;
+    break-inside: avoid;
+  }
+}
