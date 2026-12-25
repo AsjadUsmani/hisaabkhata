@@ -129,3 +129,65 @@ test("anonymous statement QR and owner correction keep a complete history", asyn
     await client.close();
   }
 });
+test("a missing callback is recovered once and a partial refund changes the ledger", async ({
+  page,
+  browser,
+}) => {
+  const { button, field, layout } = await counter(page);
+  await button("You gave").click();
+  await field("Amount in rupees").fill("830");
+  await button("Save entry · ₹830").click();
+  await expect(page.locator(".accountHeader .amount")).toHaveText("Due ₹830");
+  await button("Accounts").click();
+  await button("Payments").click();
+  await button("Enable test gateway").click();
+  await expect(button("Pause test gateway")).toBeVisible();
+  const customer = () =>
+    page.getByRole("button", { name: /Anjali Patel/ }).click();
+  await button("Khata").click();
+  await customer();
+  await button("Request payment").click();
+  await button("Create test link").click();
+  const url = await page
+    .getByRole("link", { name: "Open test checkout" })
+    .getAttribute("href");
+  const guest = await browser.newPage({ viewport: page.viewportSize() });
+  await guest.goto(url!);
+  await guest.getByLabel("Test outcome").selectOption("MISSED");
+  await guest.getByRole("button", { name: "Submit test payment" }).click();
+  await expect(guest.getByText(/callback withheld/)).toBeVisible();
+  await guest.close();
+  await button("Refresh payment").click();
+  await expect(page.locator(".payStatus")).toHaveText("Awaiting payment");
+  await button("Requests").click();
+  await button("Ledger").click();
+  await expect(page.locator(".accountHeader .amount")).toHaveText("Due ₹830");
+  await button("Accounts").click();
+  await button("Payments").click();
+  for (const n of [1, 0]) {
+    await button("Reconcile now").click();
+    await expect(
+      page.getByText(new RegExp("Recovered " + n + " missed callbacks")),
+    ).toBeVisible({ timeout: 10000 });
+    await button("Refresh balances").click();
+  }
+  await customer();
+  await expect(page.locator(".payStatus")).toHaveText("Paid");
+  await page.getByText("Refund test payment", { exact: true }).click();
+  await field("Refund in rupees").fill("200.50");
+  await field("Refund reason").fill("Partial return");
+  await button("Request test refund").click();
+  await expect(async () => {
+    await button("Refresh payment").click();
+    await expect(page.locator(".payStatus")).toHaveText("Part refunded", {
+      timeout: 600,
+    });
+  }).toPass({ timeout: 10000 });
+  await layout();
+  await button("Requests").click();
+  await button("Khata").click();
+  await customer();
+  await expect(page.locator(".accountHeader .amount")).toHaveText(
+    "Due ₹200.50",
+  );
+});
