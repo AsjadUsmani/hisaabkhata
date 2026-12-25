@@ -14,8 +14,8 @@ import org.springframework.transaction.annotation.*;
 
 @Service
 @Transactional(propagation = Propagation.MANDATORY)
-class ShareAccess {
-  record Link(
+public class ShareAccess {
+  public record Link(
       UUID business,
       UUID id,
       UUID account,
@@ -23,6 +23,7 @@ class ShareAccess {
       long ceiling,
       boolean pdf,
       boolean dispute,
+      boolean payment,
       Instant expires,
       boolean supplier) {}
 
@@ -50,7 +51,7 @@ class ShareAccess {
     secure = origin.startsWith("https://");
   }
 
-  void throttle(String channel, String value, int cap) {
+  public void throttle(String channel, String value, int cap) {
     String key =
         "statement:"
             + channel
@@ -135,13 +136,14 @@ class ShareAccess {
                     r.getLong("ceiling"),
                     r.getBoolean("allow_pdf"),
                     r.getBoolean("allow_dispute"),
+                    r.getBoolean("allow_payment"),
                     r.getTimestamp("deadline").toInstant(),
                     "SUPPLIER".equals(r.getString("kind"))))
         .optional()
         .orElseThrow(Failure::hidden);
   }
 
-  Link require(HttpServletRequest req) {
+  public Link require(HttpServletRequest req) {
     throttle("read", req.getRemoteAddr(), 180);
     var cookies = req.getCookies();
     if (cookies == null) throw Failure.hidden();

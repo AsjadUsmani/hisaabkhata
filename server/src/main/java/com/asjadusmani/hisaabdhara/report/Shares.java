@@ -62,7 +62,8 @@ class Shares {
       @NotNull Instant expiresAt,
       @Size(max = 19) String snapshot,
       @NotNull Boolean allowPdf,
-      @NotNull Boolean allowDispute) {}
+      @NotNull Boolean allowDispute,
+      Boolean allowPayment) {}
 
   record Metadata(
       UUID id,
@@ -72,6 +73,7 @@ class Shares {
       LocalDate to,
       boolean allowPdf,
       boolean allowDispute,
+      boolean allowPayment,
       String url) {}
 
   record Links(List<Metadata> items, UUID nextCursor) {}
@@ -93,6 +95,7 @@ class Shares {
       boolean supplier,
       boolean allowPdf,
       boolean allowDispute,
+      boolean allowPayment,
       Instant expiresAt) {}
 
   private String issue(UUID id, UUID key) {
@@ -128,11 +131,14 @@ class Shares {
                   || !input.expiresAt().isAfter(now)
                   || input.expiresAt().isAfter(now.plus(Duration.ofDays(30))))
                 throw new Failure(400, "INVALID_RANGE");
+              if (Boolean.TRUE.equals(input.allowPayment())
+                  && row.account().settings().kind() != Book.Kind.CUSTOMER)
+                throw new Failure(400, "INVALID_INPUT");
               UUID ref = UUID.randomUUID();
               db.sql(
                       """
-                      insert into share_links(business_id,id,account_id,creator,token_digest,from_date,to_date,ceiling,allow_pdf,allow_dispute,expires_at)
-                      values(?,?,?,?,?,?,?,?,?,?,?)
+                      insert into share_links(business_id,id,account_id,creator,token_digest,from_date,to_date,ceiling,allow_pdf,allow_dispute,allow_payment,expires_at)
+                      values(?,?,?,?,?,?,?,?,?,?,?,?)
                       """)
                   .params(
                       businessId,
@@ -145,6 +151,7 @@ class Shares {
                       row.sequence(),
                       input.allowPdf(),
                       input.allowDispute(),
+                      Boolean.TRUE.equals(input.allowPayment()),
                       input.expiresAt().atOffset(ZoneOffset.UTC))
                   .update();
               scope.audit(m, "STATEMENT_SHARED", ref);
@@ -166,6 +173,7 @@ class Shares {
         input.to(),
         input.allowPdf(),
         input.allowDispute(),
+        Boolean.TRUE.equals(input.allowPayment()),
         origin + "/s#" + issue(id, key));
   }
 
@@ -197,6 +205,7 @@ class Shares {
                         r.getObject("to_date", LocalDate.class),
                         r.getBoolean("allow_pdf"),
                         r.getBoolean("allow_dispute"),
+                        r.getBoolean("allow_payment"),
                         null))
             .list();
     return new Links(
@@ -281,6 +290,7 @@ class Shares {
         link.supplier(),
         link.pdf(),
         link.dispute(),
+        link.payment(),
         link.expires());
   }
 }

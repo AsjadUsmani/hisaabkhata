@@ -89,7 +89,8 @@ public final class Journal {
       String note,
       String reference,
       String runningBalancePaise,
-      boolean reversed) {}
+      boolean reversed,
+      boolean managedReceipt) {}
 
   public record Allocation(
       UUID settlementEntryId, UUID dueEntryId, String amountPaise, String action) {}

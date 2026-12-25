@@ -48,6 +48,13 @@ public class PostingService {
   public Posting post(Member m, UUID account, UUID key, UUID target, Reason reason, Input input) {
     var row = book.find(m, account, true);
     if (target != null && !book.can(m, "REVERSE_ENTRIES")) throw Failure.denied();
+    if (target != null
+        && sql.sql(
+                "select exists(select 1 from payments where business_id=? and account_id=? and"
+                    + " (entry_id=? or current_entry=?))")
+            .params(m.business(), account, target, target)
+            .query(Boolean.class)
+            .single()) throw new Failure(409, "MANAGED_RECEIPT");
     if (target != null && input != null
         || input != null
             && switch (input.type()) {
@@ -63,11 +70,40 @@ public class PostingService {
         Posting.class,
         () -> {
           if (row.archived()) throw new Failure(409, "ARCHIVED");
-          return commit(m, row, target, reason, input);
+          return commit(m, row, target, reason, input, false);
         });
   }
 
-  private Posting commit(Member m, Row row, UUID target, Reason reason, Input input) {
+  // The payment module holds the request and receipt locks. Partial refunds reverse
+  // the prior receipt and post only the retained amount, in one ledger group.
+  public Posting refund(
+      Member m, UUID account, UUID entry, long remainder, String reference, LocalDate date) {
+    m.owner();
+    var row = book.find(m, account, true);
+    var previous = statements.get(m, account, row.sequence(), entry);
+    if (!"YOU_GOT".equals(previous.type())
+        || remainder < 0
+        || remainder >= -Long.parseLong(previous.deltaPaise())) throw invalid();
+    var retained =
+        remainder == 0
+            ? null
+            : new Input(
+                Type.YOU_GOT,
+                "" + remainder,
+                date,
+                null,
+                null,
+                Mode.valueOf(previous.paymentMode()),
+                "Retained after refund",
+                reference,
+                null,
+                null,
+                null);
+    return commit(m, row, entry, new Reason("Confirmed refund", date), retained, true);
+  }
+
+  private Posting commit(
+      Member m, Row row, UUID target, Reason reason, Input input, boolean refund) {
     UUID id = row.account().id(), group = UUID.randomUUID();
     var terms = row.account().settings();
     long seq = row.sequence();
@@ -146,6 +182,7 @@ public class PostingService {
     Projection projection = replay(events(m, id));
     long prior = Long.parseLong(row.account().balance().signedPaise());
     if (input != null
+        && !refund
         && projection.balance() > prior
         && terms.creditLimitPaise() != null
         && projection.balance() > Paise.of(terms.creditLimitPaise(), false)) {

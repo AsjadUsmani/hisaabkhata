@@ -66,13 +66,14 @@ public class Statements {
         d.note(),
         d.reference(),
         r.getString("running"),
-        r.getBoolean("reversed"));
+        r.getBoolean("reversed"),
+        r.getBoolean("managed"));
   }
 
   private static final String HISTORY =
       """
       with history as (
-      select e.*,sum(delta) over(order by entry_date,sequence) as running,
+      select e.*,exists(select 1 from payments p where p.business_id=e.business_id and p.account_id=e.account_id and (p.entry_id=e.id or p.current_entry=e.id)) as managed,sum(delta) over(order by entry_date,sequence) as running,
       exists(select 1 from ledger_entries rev where rev.business_id=e.business_id and rev.account_id=e.account_id
       and rev.original_id=e.id and rev.sequence<=:seq) as reversed
       from ledger_entries e where business_id=:business and account_id=:id and sequence<=:seq)
