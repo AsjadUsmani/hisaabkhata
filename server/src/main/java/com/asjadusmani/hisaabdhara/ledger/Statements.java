@@ -33,7 +33,13 @@ public class Statements {
       String excludedNetPaise,
       String closingPaise) {}
 
-  public record Page(List<Entry> items, String nextCursor, Summary summary, String snapshot) {}
+  public record Page(
+      List<Entry> items,
+      String nextCursor,
+      Summary summary,
+      String snapshot,
+      LocalDate from,
+      LocalDate to) {}
 
   Details details(ResultSet r) throws SQLException {
     return json.readValue(
@@ -60,35 +66,36 @@ public class Statements {
         d.note(),
         d.reference(),
         r.getString("running"),
-        r.getBoolean("reversed"));
+        r.getBoolean("reversed"),
+        r.getBoolean("managed"));
   }
 
   private static final String HISTORY =
       """
       with history as (
-      select e.*,sum(delta) over(order by entry_date,sequence) as running,
+      select e.*,exists(select 1 from payments p where p.business_id=e.business_id and p.account_id=e.account_id and (p.entry_id=e.id or p.current_entry=e.id)) as managed,sum(delta) over(order by entry_date,sequence) as running,
       exists(select 1 from ledger_entries rev where rev.business_id=e.business_id and rev.account_id=e.account_id
       and rev.original_id=e.id and rev.sequence<=:seq) as reversed
       from ledger_entries e where business_id=:business and account_id=:id and sequence<=:seq)
       select * from history
       """;
 
-  private JdbcClient.StatementSpec rows(Member m, UUID account, long sequence, String tail) {
+  private JdbcClient.StatementSpec rows(UUID business, UUID account, long sequence, String tail) {
     return sql.sql(HISTORY + tail)
-        .param("business", m.business())
+        .param("business", business)
         .param("id", account)
         .param("seq", sequence);
   }
 
   List<Entry> posted(Member m, UUID account, long seq, UUID posting) {
-    return rows(m, account, seq, " where posting_id=:groupId order by sequence")
+    return rows(m.business(), account, seq, " where posting_id=:groupId order by sequence")
         .param("groupId", posting)
         .query(this::entry)
         .list();
   }
 
   Entry get(Member m, UUID account, long seq, UUID entryId) {
-    return rows(m, account, seq, " where id=:eid")
+    return rows(m.business(), account, seq, " where id=:eid")
         .param("eid", entryId)
         .query(this::entry)
         .optional()
@@ -96,7 +103,7 @@ public class Statements {
   }
 
   public Page read(
-      Member m,
+      UUID business,
       UUID account,
       long seq,
       PeriodFilter range,
@@ -109,7 +116,7 @@ public class Statements {
         (mode != null ? " and mode=:mode " : "") + (staff != null ? " and actor_id=:staff " : "");
     var page =
         rows(
-                m,
+                business,
                 account,
                 seq,
                 " where entry_date between :start and :end "
@@ -132,7 +139,7 @@ public class Statements {
                 coalesce(sum(delta) filter(where current_period and not included),0),coalesce(sum(delta),0) from movements
                 """
                     .formatted(match))
-            .param("business", m.business())
+            .param("business", business)
             .param("id", account)
             .param("seq", seq)
             .param("start", range.from())
@@ -157,6 +164,8 @@ public class Statements {
         items.size() > limit ? items.subList(0, limit) : items,
         items.size() > limit ? "" + (offset + limit) : null,
         summary,
-        "" + seq);
+        "" + seq,
+        range.from(),
+        range.to());
   }
 }

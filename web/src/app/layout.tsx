@@ -3,6 +3,9 @@ import "@fontsource-variable/noto-sans-devanagari";
 import "./tokens.css";
 import "./globals.css";
 import "./khata.css";
+import "./reports.css";
+import "./payments.css";
+import "./reminders.css";
 import type { ReactNode } from "react";
 
 export const metadata = {

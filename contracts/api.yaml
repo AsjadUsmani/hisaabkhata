@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Hisaabdhara HTTP contract
-  version: 0.2.0
+  version: 0.5.0
   contact:
     name: Asjad Usmani
     email: asjadusmani4@gmail.com
@@ -1682,6 +1682,2389 @@ paths:
           $ref: '#/components/responses/Throttled'
         default:
           $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reports/{reportType}:
+    get:
+      tags:
+      - Reports
+      operationId: getReport
+      summary: Read a scoped report with entry drill-down
+      x-phase: 3
+      x-access: Owner or explicit totals grant
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: reportType
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - RECEIVE_PAY
+          - COLLECTIONS_DAY
+          - COLLECTIONS_MONTH
+          - CASH_FLOW
+          - AGEING
+          - TOP_DEBTORS
+          - PAYMENT_MODES
+          - STAFF_ACTIVITY
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: preset
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Preset'
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: snapshot
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/exports:
+    post:
+      tags:
+      - Reports
+      operationId: requestExport
+      summary: Queue an authorised export
+      x-phase: 3
+      x-access: Owner or explicit export grant
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportExport'
+      responses:
+        '202':
+          description: Accepted for processing. Completion is reported separately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: An export grant is required. Recheck scope for every download.
+        Use the original server-issued snapshot.
+  /businesses/{businessId}/exports/{jobId}:
+    get:
+      tags:
+      - Reports
+      operationId: getExport
+      summary: Read export progress
+      x-phase: 3
+      x-access: Authorised requester
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/exports/{jobId}/downloads:
+    post:
+      tags:
+      - Reports
+      operationId: downloadExport
+      summary: Issue an expiring export link after a new access check
+      x-phase: 3
+      x-access: Authorised requester
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Download'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/share-links:
+    post:
+      tags:
+      - Shared statements
+      operationId: createShare
+      summary: Create an expiring scoped statement link
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkInput'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareLink'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+    get:
+      tags:
+      - Shared statements
+      operationId: listShares
+      summary: List link metadata without bearer tokens
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharePage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/share-links/{linkId}/revoke:
+    post:
+      tags:
+      - Shared statements
+      operationId: revokeShare
+      summary: Revoke the link and its open sessions
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: linkId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: Completed without a response body.
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/disputes:
+    get:
+      tags:
+      - Shared statements
+      operationId: listDisputes
+      summary: List customer disagreements
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputePage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/disputes/{disputeId}/decisions:
+    post:
+      tags:
+      - Shared statements
+      operationId: decideDispute
+      summary: Resolve a dispute without modifying entries
+      x-phase: 3
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: disputeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispute'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/sessions:
+    post:
+      tags:
+      - Shared statements
+      operationId: openStatement
+      summary: Exchange a share token for a limited HttpOnly session
+      x-phase: 3
+      x-access: Valid unexpired bearer token
+      security:
+      - Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Token'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSession'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/statement:
+    get:
+      tags:
+      - Shared statements
+      operationId: readSharedStatement
+      summary: Read only visible entries and public business data
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedStatement'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/statement/disputes:
+    post:
+      tags:
+      - Shared statements
+      operationId: raiseDispute
+      summary: Dispute one visible entry
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisputeInput'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispute'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/statement/pdf:
+    post:
+      tags:
+      - Shared statements
+      operationId: requestPublicPdf
+      summary: Request a mediated statement PDF
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: Accepted for processing. Completion is reported separately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/statement/pdf/{jobId}:
+    get:
+      tags:
+      - Shared statements
+      operationId: readPublicPdf
+      summary: Read scoped PDF job and protected download when ready
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPdf'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: The returned path when ready requires the same live share and an
+        unexpired, unrevoked cookie. Never return a raw storage URL.
+  /public/statement/pdf/{jobId}/content:
+    get:
+      tags:
+      - Shared statements
+      operationId: downloadPublicPdf
+      summary: Stream the PDF after checking revocation and expiry
+      x-phase: 3
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reports/access:
+    get:
+      tags:
+      - Reports
+      operationId: getReportAccess
+      summary: Get report access
+      x-phase: 3
+      x-access: Owner or explicit totals grant
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportRights'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reports/{reportType}/entries:
+    get:
+      tags:
+      - Reports
+      operationId: getReportEntries
+      summary: Get report entries
+      x-phase: 3
+      x-access: Owner or explicit totals grant
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: reportType
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - RECEIVE_PAY
+          - COLLECTIONS_DAY
+          - COLLECTIONS_MONTH
+          - CASH_FLOW
+          - AGEING
+          - TOP_DEBTORS
+          - PAYMENT_MODES
+          - STAFF_ACTIVITY
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: snapshot
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: drilldown
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportDetailPage'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/exports/{jobId}/content:
+    get:
+      tags:
+      - Reports
+      operationId: downloadExportContent
+      summary: Download export content
+      x-phase: 3
+      x-access: Authorised requester
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: Pass the short-lived HttpOnly cookie issued by downloadExport.
+        Current permissions apply.
+  /businesses/{businessId}/gateway:
+    get:
+      tags:
+      - Payments
+      operationId: getGateway
+      summary: Read masked gateway settings
+      x-phase: 4
+      x-access: Owner
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayConfig'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      tags:
+      - Payments
+      operationId: setGateway
+      summary: Enable or pause the local sandbox
+      x-phase: 4
+      x-access: Owner
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayConfig'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatewayToggle'
+  /businesses/{businessId}/accounts/{accountId}/payment-requests:
+    post:
+      tags:
+      - Payments
+      operationId: createPaymentRequest
+      summary: Request a manual UPI QR or hosted payment
+      x-phase: 4
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestView'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+  /businesses/{businessId}/payment-requests:
+    get:
+      tags:
+      - Payments
+      operationId: listPaymentRequests
+      summary: List payment requests
+      x-phase: 4
+      x-access: Owner or manager
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestPage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payment-requests/{requestId}:
+    get:
+      tags:
+      - Payments
+      operationId: getPaymentRequest
+      summary: Read current payment status
+      x-phase: 4
+      x-access: Owner or manager
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestView'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payment-requests/{requestId}/confirmations:
+    post:
+      tags:
+      - Payments
+      operationId: confirmDeposit
+      summary: Record an owner-verified manual UPI deposit
+      x-phase: 4
+      x-access: Owner
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentReceipt'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Deposit'
+  /businesses/{businessId}/payment-requests/{requestId}/cancel:
+    post:
+      tags:
+      - Payments
+      operationId: cancelPaymentRequest
+      summary: Close a payment request without reversing receipts
+      x-phase: 4
+      x-access: Owner or manager
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestView'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payments/{paymentId}/refunds:
+    post:
+      tags:
+      - Payments
+      operationId: requestRefund
+      summary: Request a refund pending provider confirmation
+      x-phase: 4
+      x-access: Owner
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPending'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+  /businesses/{businessId}/reconciliations:
+    post:
+      tags:
+      - Payments
+      operationId: reconcile
+      summary: Queue a provider reconciliation
+      x-phase: 4
+      x-access: Owner
+      security:
+      - Access: []
+        Csrf: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReconciliationJob'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/payment-requests:
+    post:
+      tags:
+      - Payments
+      operationId: startPublicPayment
+      summary: Create a request within the shared account scope
+      x-phase: 4
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestView'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+  /public/payment-requests/{requestId}:
+    get:
+      tags:
+      - Payments
+      operationId: getPublicPayment
+      summary: Show only a payment belonging to this share
+      x-phase: 4
+      x-access: Valid statement session with the requested permission
+      security:
+      - Statement: []
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestView'
+        default:
+          $ref: '#/components/responses/Failure'
+  /webhooks/payments/{provider}/{endpointId}:
+    post:
+      tags:
+      - Payments
+      operationId: receivePaymentEvent
+      summary: Accept a signed payments callback
+      x-phase: 4
+      x-access: Registered endpoint and verified provider signature
+      security:
+      - Provider: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - sandbox
+      - name: endpointId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: x-webhook-timestamp
+        required: true
+        schema:
+          type: string
+        in: header
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAck'
+        default:
+          $ref: '#/components/responses/Failure'
+      description: Sandbox only. Reject expired timestamps, wrong endpoint, environment,
+        amount, currency and altered bodies.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SandboxEvent'
+  /businesses/{businessId}/jobs/{jobId}:
+    get:
+      tags:
+      - Business tools
+      operationId: getJob
+      summary: Read permitted job status
+      x-phase: 4
+      x-access: Requester with original permissions
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReconciliationJob'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payment-requests/{requestId}/payments:
+    get:
+      tags:
+      - Payments
+      operationId: listReceipts
+      summary: Read related payments, posting references and refund totals
+      x-phase: 4
+      x-access: Owner or manager
+      security:
+      - Access: []
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptPage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payments/{paymentId}/reversals:
+    post:
+      operationId: reverseDeposit
+      summary: Reverse deposit
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptCorrection'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentReceipt'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/counter-qr:
+    get:
+      operationId: readCounterQr
+      summary: Read counter qr
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 4
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpiCode'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payment-options:
+    get:
+      operationId: getPaymentOptions
+      summary: Get payment options
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 4
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOptions'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/payment-options:
+    get:
+      operationId: getPublicPaymentOptions
+      summary: Get public payment options
+      parameters:
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Statement: []
+      x-phase: 4
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOptions'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/checkout:
+    post:
+      operationId: readSandboxCheckout
+      summary: Read sandbox checkout
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Csrf: []
+      x-phase: 4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SandboxTicket'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestView'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/checkout/attempts:
+    post:
+      operationId: submitTestTransfer
+      summary: Submit test transfer
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Csrf: []
+      x-phase: 4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestAttempt'
+      responses:
+        '202':
+          description: Accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPending'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payment-requests/{requestId}/events:
+    get:
+      operationId: getPaymentHistory
+      summary: Get payment history
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 4
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryPage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/payment-requests/{requestId}/matches:
+    post:
+      operationId: findMatchingReceipts
+      summary: Find matching receipts
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Deposit'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MatchingEntry'
+                maxItems: 10
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/consents:
+    get:
+      operationId: noticeConsents
+      summary: Consents
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeConsentPage'
+        default:
+          $ref: '#/components/responses/Failure'
+    post:
+      operationId: noticeDecideConsent
+      summary: Decide consent
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/channels/{channel}:
+    get:
+      operationId: noticeReadChannel
+      summary: Read channel
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeChannelSetting'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      operationId: noticeSetChannel
+      summary: Set channel
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeChange'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeChannelSetting'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/templates:
+    get:
+      operationId: noticeTemplates
+      summary: Templates
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeTemplatePage'
+        default:
+          $ref: '#/components/responses/Failure'
+    post:
+      operationId: noticeWriteTemplate
+      summary: Write template
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeDraft'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeTemplate'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/templates/{templateId}/revisions:
+    post:
+      operationId: noticeReviseTemplate
+      summary: Revise template
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeDraft'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeTemplate'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/templates/{templateId}/submissions:
+    post:
+      operationId: noticeSubmitTemplate
+      summary: Submit template
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeTemplate'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/templates/{templateId}/previews:
+    post:
+      operationId: noticeSampleTemplate
+      summary: Sample template
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeSample'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRendered'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reminder-rules:
+    get:
+      operationId: noticeRules
+      summary: Rules
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRulePage'
+        default:
+          $ref: '#/components/responses/Failure'
+    post:
+      operationId: noticeCreateRule
+      summary: Create rule
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeRuleInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRule'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reminder-rules/{ruleId}:
+    get:
+      operationId: noticeReadRule
+      summary: Read rule
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ruleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRule'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      operationId: noticeEditRule
+      summary: Edit rule
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ruleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeRuleInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRule'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/automation:
+    get:
+      operationId: noticeAutomation
+      summary: Automation
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeSettings'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      operationId: noticeChangeAutomation
+      summary: Change automation
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticePolicy'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeSettings'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reminders/previews:
+    post:
+      operationId: noticePreviewReminders
+      summary: Preview reminders
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticePlan'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticePreview'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reminders/runs:
+    post:
+      operationId: noticeRunReminders
+      summary: Run reminders
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeRun'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeBatch'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages:
+    get:
+      operationId: noticeListMessages
+      summary: List messages
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeMessagePage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages/{messageId}/events:
+    get:
+      operationId: noticeMessageEvents
+      summary: Message events
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeHistoryPage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages/{messageId}/sandbox:
+    get:
+      operationId: noticeSandboxContent
+      summary: Sandbox content
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeContent'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages/{messageId}/retry:
+    post:
+      operationId: noticeRetryMessage
+      summary: Retry message
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/click-to-chat:
+    post:
+      operationId: noticeHandoff
+      summary: Handoff
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeChat'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages/{messageId}/opened:
+    post:
+      operationId: noticeChatOpened
+      summary: Chat opened
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/rates:
+    post:
+      operationId: noticeCreateRate
+      summary: Create rate
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeRate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeChannelSetting'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/usage:
+    get:
+      operationId: noticeSpend
+      summary: Spend
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeSpend'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/notifications:
+    get:
+      operationId: noticeInbox
+      summary: Inbox
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeNoticePage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/notifications/{notificationId}/read:
+    post:
+      operationId: noticeReadNotification
+      summary: Read notification
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/notification-settings:
+    get:
+      operationId: noticeReadPreferences
+      summary: Read preferences
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticePrefView'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      operationId: noticeChangePreferences
+      summary: Change preferences
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticePreferences'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticePrefView'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/push-subscriptions:
+    post:
+      operationId: noticePushSubscription
+      summary: Push subscription
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeSubscription'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/opt-outs:
+    post:
+      operationId: withdrawReminderConsent
+      parameters:
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Statement: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /webhooks/messages/resend/events:
+    post:
+      operationId: acceptResendEvent
+      parameters:
+      - name: svix-id
+        in: header
+        schema:
+          type: string
+        required: true
+      - name: svix-signature
+        in: header
+        schema:
+          type: string
+        required: true
+      - name: svix-timestamp
+        in: header
+        schema:
+          type: string
+        required: true
+      security: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
 components:
   securitySchemes:
     Access:
@@ -1696,6 +4079,16 @@ components:
       type: apiKey
       in: header
       name: X-CSRF-Token
+    Statement:
+      type: apiKey
+      in: cookie
+      name: hd_statement
+    Provider:
+      type: apiKey
+      in: header
+      name: x-webhook-signature
+      description: Local test gateway only. HMAC over x-webhook-timestamp followed
+        by the exact request bytes.
   schemas:
     Account:
       type: object
@@ -2092,6 +4485,26 @@ components:
       required:
       - profile
       - account
+    Deposit:
+      type: object
+      additionalProperties: false
+      properties:
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        reference:
+          type: string
+          pattern: ^[a-zA-Z0-9-]{6,64}$
+        checkedBank: &id001
+          type: boolean
+        existingEntryId:
+          type: string
+          format: uuid
+        separateDeposit: *id001
+      required:
+      - amountPaise
+      - reference
+      - checkedBank
     Device:
       type: object
       additionalProperties: false
@@ -2130,6 +4543,87 @@ components:
       - items
       description: The cursor is omitted on the final page. Any summary covers the
         entire authorised filter.
+    Dispute:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        entryId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - OPEN
+          - UNDER_REVIEW
+          - RESOLVED
+          - DECLINED
+        createdAt:
+          type: string
+          format: date-time
+        accountId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        reason:
+          type: string
+        decision:
+          type: string
+        deltaPaise:
+          $ref: '#/components/schemas/Total'
+        entryDate:
+          type: string
+          format: date
+      required:
+      - id
+      - entryId
+      - state
+      - createdAt
+    DisputeInput:
+      type: object
+      additionalProperties: false
+      properties:
+        entryId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - entryId
+      - reason
+    DisputePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dispute'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    Download:
+      type: object
+      additionalProperties: false
+      properties:
+        url:
+          type: string
+          pattern: ^/api/v1/businesses/
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - url
+      - expiresAt
     EmailOnly:
       type: object
       additionalProperties: false
@@ -2197,6 +4691,8 @@ components:
           $ref: '#/components/schemas/Mode'
         reversed:
           type: boolean
+        managedReceipt:
+          type: boolean
       required:
       - id
       - accountId
@@ -2209,6 +4705,7 @@ components:
       - actor
       - runningBalancePaise
       - reversed
+      - managedReceipt
     EntryInput:
       type: object
       additionalProperties: false
@@ -2320,12 +4817,46 @@ components:
         snapshot:
           type: string
           minLength: 1
+        from: &id002
+          type: string
+          format: date
+        to: *id002
       required:
       - items
       - summary
       - snapshot
+      - from
+      - to
       description: The cursor is omitted on the final page. Any summary covers the
         entire authorised filter.
+    EventAck:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    ExportFilters:
+      type: object
+      additionalProperties: false
+      properties:
+        preset:
+          $ref: '#/components/schemas/Preset'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        staffId:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        mode:
+          $ref: '#/components/schemas/Mode'
     FieldIssue:
       type: object
       additionalProperties: false
@@ -2386,6 +4917,31 @@ components:
       required:
       - favourite
       - pinned
+    GatewayConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled: &id003
+          type: boolean
+        available: *id003
+        version:
+          type: integer
+          minimum: 0
+        endpoint:
+          type: string
+          format: uuid
+      required:
+      - enabled
+      - available
+      - version
+    GatewayToggle:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
     Grant:
       type: string
       enum:
@@ -2393,12 +4949,92 @@ components:
       - EXPORT
       - REVERSE_ENTRIES
       - MANAGE_REMINDERS
+    HistoryPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentHistory'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    Job:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+          - RUNNING
+          - READY
+          - FAILED
+          - CANCELLED
+          - NEEDS_REVIEW
+        errorCode:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - status
     Language:
       type: string
       enum:
       - en
       - hi
       - mr
+    LinkInput:
+      type: object
+      additionalProperties: false
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        allowPdf:
+          type: boolean
+        allowDispute:
+          type: boolean
+        snapshot:
+          type: string
+          pattern: ^[0-9]{1,19}$
+          description: If supplied, fail when new entries have arrived since preview.
+        allowPayment:
+          type: boolean
+          default: false
+      required:
+      - expiresAt
+      - from
+      - to
+      - allowPdf
+      - allowDispute
+    MatchingEntry:
+      type: object
+      additionalProperties: false
+      properties:
+        entryId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        reference:
+          type: string
+      required:
+      - entryId
+      - date
     Member:
       type: object
       additionalProperties: false
@@ -2479,6 +5115,646 @@ components:
     NonNegative:
       type: string
       pattern: ^(0|[1-9][0-9]*)$
+    NoticeAck:
+      type: object
+      additionalProperties: false
+      properties:
+        state:
+          type: string
+      required:
+      - state
+    NoticeBatch:
+      type: object
+      additionalProperties: false
+      properties:
+        queued: &id004
+          type: integer
+          minimum: 0
+        skipped: *id004
+      required:
+      - queued
+      - skipped
+    NoticeChange:
+      type: object
+      additionalProperties: false
+      properties:
+        mode:
+          type: string
+          enum:
+          - 'OFF'
+          - SANDBOX
+          - RESEND
+      required:
+      - mode
+    NoticeChannelSetting:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        mode:
+          type: string
+          enum:
+          - 'OFF'
+          - SANDBOX
+          - RESEND
+        version:
+          type: integer
+          minimum: 0
+        liveAvailable: &id005
+          type: boolean
+        sandboxAvailable: *id005
+        ratePaise:
+          type: string
+      required:
+      - channel
+      - mode
+      - version
+      - liveAvailable
+      - sandboxAvailable
+      - ratePaise
+    NoticeChat:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+      required:
+      - id
+      - url
+    NoticeConsent:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        granted: &id006
+          type: boolean
+        current: *id006
+        language: &id007
+          type: string
+        evidence: *id007
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - channel
+      - granted
+      - current
+      - language
+      - evidence
+      - createdAt
+    NoticeConsentPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeConsent'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeContent:
+      type: object
+      additionalProperties: false
+      properties:
+        subject: &id008
+          type: string
+        text: *id008
+        html: *id008
+        statementUrl: *id008
+        pdf: *id008
+        qr: *id008
+      required:
+      - subject
+      - text
+      - html
+      - statementUrl
+    NoticeDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        granted:
+          type: boolean
+        evidence: &id009
+          type: string
+        language: *id009
+      required:
+      - channel
+      - granted
+      - evidence
+      - language
+    NoticeDraft:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        language: &id010
+          type: string
+        body: *id010
+      required:
+      - channel
+      - language
+      - body
+    NoticeGroup:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        mode:
+          type: string
+          enum:
+          - 'OFF'
+          - SANDBOX
+          - RESEND
+        count:
+          type: integer
+          minimum: 0
+        estimatedPaise:
+          type: string
+      required:
+      - channel
+      - mode
+      - count
+      - estimatedPaise
+    NoticeHistory:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        state: &id011
+          type: string
+        reason: *id011
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - state
+      - createdAt
+    NoticeHistoryPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeHistory'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeMessage:
+      type: object
+      additionalProperties: false
+      properties:
+        id: &id012
+          type: string
+          format: uuid
+        accountId: *id012
+        name: &id013
+          type: string
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        state: *id013
+        reason: *id013
+        estimatedPaise: *id013
+        createdAt:
+          type: string
+          format: date-time
+        attempts:
+          type: integer
+          minimum: 0
+        hasContent:
+          type: boolean
+      required:
+      - id
+      - accountId
+      - name
+      - channel
+      - state
+      - estimatedPaise
+      - createdAt
+      - attempts
+      - hasContent
+    NoticeMessagePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeMessage'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeNotice:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - PAYMENT
+          - PAYMENT_FAILED
+          - DUE
+          - OVERDUE
+          - LIMIT
+          - DISPUTE
+          - MESSAGE_FAILED
+          - SUMMARY
+        detail: &id014
+          type: string
+        seen:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        external: *id014
+      required:
+      - id
+      - kind
+      - detail
+      - seen
+      - createdAt
+    NoticeNoticePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeNotice'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticePlan:
+      type: object
+      additionalProperties: false
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        tag: &id015
+          type: string
+        minimumPaise: *id015
+        channels:
+          type: array
+          items:
+            type: string
+            enum:
+            - EMAIL
+            - SMS
+            - WHATSAPP
+        attachPdf:
+          type: boolean
+      required:
+      - minimumPaise
+      - channels
+      - attachPdf
+    NoticePolicy:
+      type: object
+      additionalProperties: false
+      properties:
+        paused:
+          type: boolean
+        daily:
+          type: integer
+          minimum: 0
+      required:
+      - paused
+      - daily
+    NoticePrefView:
+      type: object
+      additionalProperties: false
+      properties:
+        settings:
+          $ref: '#/components/schemas/NoticePreferences'
+        version:
+          type: integer
+          minimum: 0
+        pushKey:
+          type: string
+        emailAvailable: &id016
+          type: boolean
+        whatsappAvailable: *id016
+      required:
+      - settings
+      - version
+      - emailAvailable
+      - whatsappAvailable
+    NoticePreferences:
+      type: object
+      additionalProperties: false
+      properties:
+        muted:
+          type: array
+          items: &id017
+            type: string
+            enum:
+            - PAYMENT
+            - PAYMENT_FAILED
+            - DUE
+            - OVERDUE
+            - LIMIT
+            - DISPUTE
+            - MESSAGE_FAILED
+            - SUMMARY
+        push:
+          type: array
+          items: *id017
+        email:
+          type: array
+          items: *id017
+        whatsapp:
+          type: array
+          items: *id017
+      required:
+      - muted
+      - push
+      - email
+      - whatsapp
+    NoticePreview:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        expiresAt: &id020
+          type: string
+          format: date-time
+        eligible: &id018
+          type: integer
+          minimum: 0
+        excluded: *id018
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeGroup'
+        estimatedPaise: &id019
+          type: string
+        sample: *id019
+        scheduledAt: *id020
+      required:
+      - id
+      - expiresAt
+      - eligible
+      - excluded
+      - groups
+      - estimatedPaise
+      - scheduledAt
+    NoticeRate:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        ratePaise:
+          type: string
+      required:
+      - channel
+      - ratePaise
+    NoticeRendered:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+      required:
+      - text
+    NoticeRule:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        config:
+          $ref: '#/components/schemas/NoticeRuleInput'
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - config
+      - version
+    NoticeRuleInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        trigger:
+          type: string
+          enum:
+          - BEFORE
+          - DUE
+          - LATE_3
+          - LATE_7
+          - LATE_15
+          - WEEKLY
+          - MONTHLY
+        beforeDays:
+          type: integer
+          minimum: 0
+        enabled:
+          type: boolean
+        plan:
+          $ref: '#/components/schemas/NoticePlan'
+      required:
+      - name
+      - trigger
+      - beforeDays
+      - enabled
+      - plan
+    NoticeRulePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeRule'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeRun:
+      type: object
+      additionalProperties: false
+      properties:
+        previewId:
+          type: string
+          format: uuid
+      required:
+      - previewId
+    NoticeSample:
+      type: object
+      additionalProperties: false
+      properties:
+        accountId:
+          type: string
+          format: uuid
+      required:
+      - accountId
+    NoticeSettings:
+      type: object
+      additionalProperties: false
+      properties:
+        paused: &id022
+          type: boolean
+        daily: &id021
+          type: integer
+          minimum: 0
+        version: *id021
+        nextWindow:
+          type: string
+          format: date-time
+        inWindow: *id022
+      required:
+      - paused
+      - daily
+      - version
+      - nextWindow
+      - inWindow
+    NoticeSpend:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeUsage'
+      required:
+      - items
+    NoticeSubscription:
+      type: object
+      additionalProperties: false
+      properties:
+        endpoint:
+          type: string
+        enabled:
+          type: boolean
+      required:
+      - endpoint
+      - enabled
+    NoticeTemplate:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        language: &id023
+          type: string
+        body: *id023
+        status: *id023
+        revision:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - channel
+      - language
+      - body
+      - status
+      - revision
+    NoticeTemplatePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeTemplate'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeUsage:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        simulated: &id024
+          type: integer
+          minimum: 0
+        processed: *id024
+        estimatedPaise: &id025
+          type: string
+        spentPaise: *id025
+      required:
+      - channel
+      - simulated
+      - processed
+      - estimatedPaise
+      - spentPaise
     Paise:
       type: string
       pattern: ^[1-9][0-9]{0,18}$
@@ -2486,6 +5762,109 @@ components:
         the upper bound before writes.
       examples:
       - '90000'
+    PaymentCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        mode:
+          type: string
+          enum:
+          - UPI
+          - SANDBOX
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 10080
+      required:
+      - mode
+      - amountPaise
+    PaymentHistory:
+      type: object
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        kind: &id026
+          type: string
+        outcome: *id026
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        occurredAt:
+          type: string
+          format: date-time
+      required:
+      - eventId
+      - kind
+      - outcome
+      - amountPaise
+      - occurredAt
+    PaymentOptions:
+      type: object
+      additionalProperties: false
+      properties:
+        upi: &id027
+          type: boolean
+        sandbox: *id027
+      required:
+      - upi
+      - sandbox
+    PaymentPending:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - PENDING
+          - DEFERRED
+      required:
+      - id
+      - state
+    PaymentReceipt:
+      type: object
+      additionalProperties: false
+      properties:
+        id: &id028
+          type: string
+          format: uuid
+        entryId: *id028
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        refundedPaise: &id029
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,18})$
+        pendingPaise: *id029
+        reference:
+          type: string
+        mode:
+          type: string
+          enum:
+          - UPI
+          - SANDBOX
+        reversed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - entryId
+      - amountPaise
+      - refundedPaise
+      - pendingPaise
+      - reference
+      - mode
+      - reversed
+      - createdAt
     Phone:
       type: string
       pattern: ^\+[1-9][0-9]{7,14}$
@@ -2689,6 +6068,17 @@ components:
       required:
       - name
       - mobile
+    PublicPdf:
+      type: object
+      additionalProperties: false
+      properties:
+        job:
+          $ref: '#/components/schemas/Job'
+        downloadPath:
+          type: string
+          pattern: ^/api/v1/public/statement/pdf/
+      required:
+      - job
     Reason:
       type: object
       additionalProperties: false
@@ -2702,6 +6092,272 @@ components:
           format: date
       required:
       - reason
+    ReceiptCorrection:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - reason
+    ReceiptPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentReceipt'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    ReconciliationJob:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - PENDING
+          - DONE
+          - FAILED
+        recovered: &id030
+          type: integer
+          minimum: 0
+        flagged: *id030
+      required:
+      - id
+      - state
+      - recovered
+      - flagged
+    RefundRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - amountPaise
+      - reason
+    ReportDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        accountId: &id031
+          type: string
+          format: uuid
+        entryId: *id031
+        name: &id032
+          type: string
+        entryDate:
+          type: string
+          format: date
+        type: *id032
+        contributionPaise:
+          $ref: '#/components/schemas/Total'
+        deltaPaise:
+          $ref: '#/components/schemas/Total'
+      required:
+      - accountId
+      - entryId
+      - name
+      - entryDate
+      - type
+      - contributionPaise
+      - deltaPaise
+    ReportDetailPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportDetail'
+        nextCursor:
+          type: string
+          minLength: 1
+        snapshot:
+          type: string
+          minLength: 1
+        from: &id033
+          type: string
+          format: date
+        to: *id033
+      required:
+      - items
+      - snapshot
+      - from
+      - to
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    ReportExport:
+      type: object
+      additionalProperties: false
+      properties:
+        report:
+          $ref: '#/components/schemas/ReportType'
+        format:
+          type: string
+          enum:
+          - PDF
+          - XLSX
+          - CSV
+        filters:
+          $ref: '#/components/schemas/ExportFilters'
+        snapshot:
+          type: string
+          minLength: 1
+      required:
+      - report
+      - format
+      - filters
+      - snapshot
+      description: Use the selected read snapshot and filters. Require accountId for
+        statements.
+    ReportPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportRow'
+        nextCursor:
+          type: string
+          minLength: 1
+        snapshot:
+          type: string
+          minLength: 1
+        from: &id034
+          type: string
+          format: date
+        to: *id034
+      required:
+      - items
+      - snapshot
+      - from
+      - to
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    ReportRights:
+      type: object
+      additionalProperties: false
+      properties:
+        reports: &id035
+          type: boolean
+        exports: *id035
+      required:
+      - reports
+      - exports
+    ReportRow:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          minLength: 1
+        amountPaise:
+          $ref: '#/components/schemas/Total'
+        drilldown:
+          type: string
+          minLength: 1
+        count:
+          type: integer
+          minimum: 0
+      required:
+      - label
+      - amountPaise
+      - drilldown
+      - count
+      description: Opaque drilldown uses the same filters and immutable snapshot,
+        with current permissions rechecked.
+    ReportType:
+      type: string
+      enum:
+      - RECEIVE_PAY
+      - COLLECTIONS_DAY
+      - COLLECTIONS_MONTH
+      - CASH_FLOW
+      - AGEING
+      - TOP_DEBTORS
+      - PAYMENT_MODES
+      - STAFF_ACTIVITY
+      - STATEMENT
+    RequestPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequestView'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    RequestView:
+      type: object
+      additionalProperties: false
+      properties:
+        id: &id036
+          type: string
+          format: uuid
+        accountId: *id036
+        accountName: &id038
+          type: string
+        mode:
+          type: string
+          enum:
+          - UPI
+          - SANDBOX
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        receivedPaise: &id037
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,18})$
+        refundedPaise: *id037
+        remainingPaise: *id037
+        state:
+          type: string
+          enum:
+          - OPEN
+          - PARTIAL
+          - PAID
+          - OVERPAID
+          - EXPIRED
+          - CANCELLED
+          - PARTLY_REFUNDED
+          - REFUNDED
+        expiresAt:
+          type: string
+          format: date-time
+        qr:
+          $ref: '#/components/schemas/UpiCode'
+        checkoutUrl: *id038
+        lastEvent: *id038
+      required:
+      - id
+      - mode
+      - amountPaise
+      - receivedPaise
+      - refundedPaise
+      - remainingPaise
+      - state
+      - expiresAt
     Reset:
       type: object
       additionalProperties: false
@@ -2716,12 +6372,234 @@ components:
       required:
       - token
       - newPassword
+    Resolution:
+      type: object
+      additionalProperties: false
+      properties:
+        decision:
+          type: string
+          enum:
+          - UNDER_REVIEW
+          - RESOLVED
+          - DECLINED
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - decision
+      - reason
     Role:
       type: string
       enum:
       - OWNER
       - MANAGER
       - STAFF
+    SandboxEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        eventId: &id039
+          type: string
+          format: uuid
+        endpoint: *id039
+        environment:
+          type: string
+          enum:
+          - TEST
+        requestId: *id039
+        kind:
+          type: string
+          enum:
+          - SUCCESS
+          - FAILED
+          - REFUND
+          - REFUND_FAILED
+        paymentId:
+          type: string
+        refundId: *id039
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        currency:
+          type: string
+          enum:
+          - INR
+        occurredAt:
+          type: string
+          format: date-time
+      required:
+      - eventId
+      - endpoint
+      - environment
+      - requestId
+      - kind
+      - paymentId
+      - amountPaise
+      - currency
+      - occurredAt
+    SandboxTicket:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          maxLength: 400
+      required:
+      - token
+    ShareLink:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+          enum:
+          - ACTIVE
+          - REVOKED
+          - EXPIRED
+        url:
+          type: string
+          format: uri
+        to: &id041
+          type: string
+          format: date
+        allowPdf: &id040
+          type: boolean
+        allowDispute: *id040
+        from: *id041
+        allowPayment:
+          type: boolean
+      required:
+      - id
+      - expiresAt
+      - state
+      - from
+      - to
+      - allowPdf
+      - allowDispute
+      - allowPayment
+      description: Include the bearer URL only in the creation response. Never disclose
+        secret material in list results or logs. If the original secret is lost, revoke
+        the old share and generate another with a fresh command key.
+    SharePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareLink'
+        nextCursor:
+          type: string
+          minLength: 1
+      required:
+      - items
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
+    SharedEntry:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          minLength: 1
+        entryDate:
+          type: string
+          format: date
+        deltaPaise:
+          $ref: '#/components/schemas/Total'
+        runningBalancePaise:
+          $ref: '#/components/schemas/Total'
+        publicDescription:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - type
+      - entryDate
+      - deltaPaise
+      - runningBalancePaise
+    SharedSession:
+      type: object
+      additionalProperties: false
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        allowPdf:
+          type: boolean
+        allowDispute:
+          type: boolean
+        linkId:
+          type: string
+          format: uuid
+      required:
+      - expiresAt
+      - allowPdf
+      - allowDispute
+      - linkId
+    SharedStatement:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedEntry'
+        nextCursor:
+          type: string
+          minLength: 1
+        businessName:
+          type: string
+          minLength: 1
+        balance:
+          $ref: '#/components/schemas/Balance'
+        summary:
+          $ref: '#/components/schemas/Summary'
+        snapshot:
+          type: string
+          minLength: 1
+        supplier:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        allowPdf:
+          type: boolean
+        allowDispute:
+          type: boolean
+        allowPayment:
+          type: boolean
+      required:
+      - items
+      - businessName
+      - balance
+      - summary
+      - snapshot
+      - supplier
+      - expiresAt
+      - from
+      - to
+      - allowPdf
+      - allowDispute
+      - allowPayment
+      description: The cursor is omitted on the final page. Any summary covers the
+        entire authorised filter.
     SignedIn:
       type: object
       additionalProperties: false
@@ -2795,6 +6673,25 @@ components:
         adjustmentsPaise: '-45000'
         excludedNetPaise: '0'
         closingPaise: '30000'
+    TestAttempt:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        outcome:
+          type: string
+          enum:
+          - SUCCESS
+          - FAILED
+          - MISSED
+      required:
+      - token
+      - amountPaise
+      - outcome
     Token:
       type: object
       additionalProperties: false
@@ -2803,12 +6700,23 @@ components:
           type: string
           minLength: 24
           writeOnly: true
+          maxLength: 256
       required:
       - token
     Total:
       type: string
       pattern: ^(0|-?[1-9][0-9]*)$
       description: Exact signed integer paise. Never a JSON floating point number.
+    UpiCode:
+      type: object
+      additionalProperties: false
+      properties:
+        uri: &id042
+          type: string
+        image: *id042
+      required:
+      - uri
+      - image
     User:
       type: object
       additionalProperties: false

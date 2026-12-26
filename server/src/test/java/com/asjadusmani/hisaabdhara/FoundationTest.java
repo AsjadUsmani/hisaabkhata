@@ -454,6 +454,28 @@ class FoundationTest extends IntegrationSupport {
       c.commit();
     }
     var list = staff.get(root + "/accounts", 200);
+    staff.get(root + "/reports/RECEIVE_PAY", 403);
+    staff.get(root + "/gateway", 403);
+    staff.get(root + "/messages", 403);
+    staff.get(root + "/notification-settings", 403);
+    staff.get(account + "/consents", 403);
+    staff.post(account + "/click-to-chat", null, 403);
+    staff.get(root + "/payment-requests", 403);
+    staff.post(account + "/payment-requests", Map.of("amountPaise", "1", "mode", "UPI"), 403);
+    staff.get(root + "/disputes", 403);
+    staff.get(account + "/share-links", 403);
+    staff.post(
+        root + "/exports",
+        Map.of(
+            "report",
+            "STATEMENT",
+            "format",
+            "CSV",
+            "filters",
+            Map.of("accountId", accountId),
+            "snapshot",
+            "0"),
+        403);
     assertEquals(1, list.get("items").size());
     assertFalse(list.has("totals"));
     assertEquals(0, staff.get(root + "/saved-views", 200).get("items").size());

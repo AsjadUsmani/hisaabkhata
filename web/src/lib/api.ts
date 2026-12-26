@@ -18,6 +18,48 @@ export const command = (key = crypto.randomUUID()) => ({
   header: { "Idempotency-Key": key },
 });
 const messages: Record<string, string> = {
+  PREVIEW_STALE:
+    "This preview expired or was already used. Check the log, then preview again.",
+  REMINDER_BLOCKED:
+    "Check the outstanding balance, WhatsApp permission and daily cap.",
+  QUIET_HOURS: "Open WhatsApp between 9 am and 8 pm IST.",
+  CONTACT_REQUIRED:
+    "Add this destination to the active customer profile before recording consent.",
+  RETRY_UNSAFE:
+    "Check the message history. This attempt cannot be retried safely.",
+  NARROW_AUDIENCE:
+    "Choose a tag or customer to keep this batch within 1,000 accounts.",
+  CHANNEL_UNAVAILABLE:
+    "This method is unavailable. Check the channel settings.",
+  UNSAFE_TEMPLATE:
+    "Use respectful language and only the provided variables. Extra links are blocked.",
+  DEVICE_LIMIT: "Remove an older push subscription before adding a new one.",
+  REQUEST_CLOSED:
+    "This request is closed. Refresh the payment to see its status.",
+  DUE_CHANGED:
+    "The balance has changed. Request an updated statement from the business.",
+  MANAGED_RECEIPT:
+    "This receipt is linked to a payment request. Review it in Payments.",
+  SANDBOX_DISABLED: "The test gateway is off. Ask the owner to check Payments.",
+  UPI_REQUIRED: "Add a UPI ID in Business settings first.",
+  REFERENCE_USED:
+    "This reference already belongs to a deposit. Check the original receipt.",
+  REFUND_LIMIT:
+    "The refund exceeds the remaining amount. Refresh to check pending refunds.",
+  MATCHING_RECEIPT:
+    "A similar UPI receipt exists. Review the ledger before confirming.",
+  FILE_UNAVAILABLE:
+    "This file is unavailable. Check your permissions and retry.",
+  EXPORT_WAITING:
+    "The file is still being prepared. Retry to check the same request.",
+  NARROW_EXPORT: "Choose a shorter period to export up to 10,000 rows.",
+  STALE_STATEMENT:
+    "The ledger has changed. Reopen the account and review the statement before sharing.",
+  SNAPSHOT_EXPIRED:
+    "This report expired. Refresh the report to see current figures.",
+  INVALID_SNAPSHOT: "Refresh this view and try again.",
+  DISPUTE_CLOSED:
+    "The dispute has changed. Refresh to see the latest decision.",
   INVALID_RANGE: "Check the start and end of the range.",
   DUPLICATE: "This record already exists. Choose a different name.",
   ARCHIVED: "Restore this account before adding entries.",
@@ -92,7 +134,11 @@ api.use({
   async onResponse({ response, request, schemaPath }) {
     if (response.status === 423) window.dispatchEvent(new Event("hd:locked"));
     if (response.status === 403) csrf = undefined;
-    if (response.status === 401 && !schemaPath.startsWith("/auth/")) {
+    if (
+      response.status === 401 &&
+      !schemaPath.startsWith("/auth/") &&
+      !schemaPath.startsWith("/public/")
+    ) {
       try {
         await refresh();
       } catch {
