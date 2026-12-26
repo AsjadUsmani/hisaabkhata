@@ -34,6 +34,9 @@ services:
       HD_SANDBOX: "true"
       HD_INBOX: /app/.sandbox
       HD_ORIGIN: http://localhost:3000
+      HD_PUSH_PUBLIC: ${HD_PUSH_PUBLIC:-}
+      HD_PUSH_PRIVATE: ${HD_PUSH_PRIVATE:-}
+      HD_PUSH_SUBJECT: ${HD_PUSH_SUBJECT:-}
       REDIS_HOST: redis
     ports: ["127.0.0.1:8080:8080"]
     volumes: ["./.sandbox:/app/.sandbox"]

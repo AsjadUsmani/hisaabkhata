@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-export async function counter(page: Page, upi = false) {
+export async function counter(page: Page, upi = false, email = false) {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const field = (name: string) => page.getByLabel(name, { exact: true });
@@ -40,6 +40,10 @@ export async function counter(page: Page, upi = false) {
   await button("Add account").click();
   await field("Name").fill("Anjali Patel");
   await field("Mobile number").fill("9876543210");
+  if (email) {
+    await page.getByText("More details", { exact: true }).click();
+    await field("Email").fill("customer@example.org");
+  }
   await button("Create account").click();
   return { button, field, layout };
 }

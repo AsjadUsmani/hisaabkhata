@@ -1,0 +1,81 @@
+.reminders .noticeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+}
+.reminders .noticeLine {
+  border-top: 1px solid var(--rule);
+  padding: 16px 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.reminders .noticeLine > .btn {
+  justify-self: start;
+}
+.reminders nav {
+  border-block: 1px solid var(--rule);
+  padding: 8px 0;
+  gap: 4px;
+}
+.reminders nav .btn {
+  padding-inline: 12px;
+}
+.reminders .reminderBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.reminderHint,
+.sampleCopy {
+  background: var(--tint);
+  border-radius: var(--radius);
+  padding: 16px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reminders fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.reminders summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 0;
+  font-weight: 600;
+}
+.reminders .spread {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.reminders .field textarea {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  width: 100%;
+  font: inherit;
+  resize: vertical;
+}
+.reminders .btn {
+  min-height: 44px;
+}
+.reminders img {
+  max-width: 100%;
+  height: auto;
+}
+@media (max-width: 520px) {
+  .reminders nav .btn {
+    padding-inline: 9px;
+  }
+  .reminders .noticeLine .spread {
+    align-items: start;
+    flex-direction: column;
+  }
+}

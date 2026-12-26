@@ -11,7 +11,7 @@ The khata supports customer and supplier accounts, search, integer paise, credit
 Install Git and Docker Desktop with Linux containers and Compose. From a new directory, run the following in **Windows PowerShell**.
 
 ```powershell
-git clone --branch feat/04-payments https://github.com/AsjadUsmani/hisaabkhata.git
+git clone --branch feat/05-reminders https://github.com/AsjadUsmani/hisaabkhata.git
 Set-Location hisaabkhata
 powershell -NoProfile -ExecutionPolicy Bypass -File .\infra\setup.ps1
 docker compose config --quiet
@@ -21,7 +21,7 @@ docker compose up --build
 On **Linux or macOS**, run the following instead.
 
 ```sh
-git clone --branch feat/04-payments https://github.com/AsjadUsmani/hisaabkhata.git
+git clone --branch feat/05-reminders https://github.com/AsjadUsmani/hisaabkhata.git
 cd hisaabkhata
 sh infra/setup.sh
 docker compose config --quiet
@@ -43,7 +43,9 @@ Run setup just once. It generates local secrets in `.env` and creates `.sandbox`
 
 9. Open **Accounts → Payments** as the owner and choose **Enable test gateway**. In a customer ledger with a balance due, select **Request payment**, choose the sandbox and open the test link. Submit a test payment, then choose **Refresh payment** in the owner window. See [payment checks and limitations](docs/payments.md) for manual UPI confirmation, corrections, refunds and missing callbacks. **Use a test business only.** Simulations post real entries to that local ledger. A UPI QR can initiate an actual bank transfer. Do not pay it during testing.
 
-Already running an earlier phase locally? Keep your existing .env and volume, fetch the new branch with `git fetch origin`, switch with `git switch feat/04-payments` and run `docker compose up --build`. Flyway applies the new migration on startup. Use a fresh clone if your checkout contains local edits.
+10. Open **Customer reminders** in a customer ledger with credit due. Record test permission, preview recipients and queue a sandbox message. **Accounts → Reminders** includes rules, message history, opt-outs, estimated usage and owner alerts. [Phase 5 setup and tests](docs/reminders.md) explain the free options, sending hours and optional provider configuration. No external messaging credentials are required for local development.
+
+Already running an earlier phase locally? Keep your existing .env and volume, fetch the new branch with `git fetch origin`, switch with `git switch feat/05-reminders` and run `docker compose up --build`. Flyway applies the new migration on startup. Use a fresh clone if your checkout contains local edits.
 
 Run `docker compose logs -f server` to monitor startup. Use `docker compose down` to stop, and `docker compose up` to restart with the same data. **Destructive reset** — `docker compose down --volumes` permanently deletes the local database. Use only on a disposable development instance. Changing passwords in an existing .env does not change PostgreSQL roles in a previously created volume.
 
@@ -118,4 +120,4 @@ Add each feature under its domain package in `server/src/main/java/com/asjadusma
 
 ## Current boundaries
 
-Use synthetic data through the launch review. Encrypted exports and the payment gateway simulator can run locally. The manual UPI flow cannot verify bank deposits. External OTP/email, live gateways, provider messaging, production backups and launch review are not configured. PostgreSQL 19 is newer than the versions verified by the Boot-managed Flyway release. Local migration tests are required on each schema change. See the PR for current test results and outstanding scope.
+Use synthetic data through the launch review. Encrypted exports and the payment gateway simulator can run locally. The manual UPI flow cannot verify bank deposits. The local reminder inbox is encrypted. Live email and browser push are optional and off by default. External authentication, live payment gateways, automated SMS and WhatsApp delivery, production backups and launch review remain outstanding. PostgreSQL 19 is newer than the versions verified by the Boot-managed Flyway release. Local migration tests are required on each schema change. See the PR for current test results and outstanding scope.

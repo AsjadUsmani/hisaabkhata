@@ -25,6 +25,10 @@ import { Contact } from "./Contact";
 import { Statement } from "./Statement";
 import { Amount, type Account, Retry, options } from "./shared";
 
+const Reminders = dynamic(
+  () => import("../reminders/Reminders").then((m) => m.Reminders),
+  { loading: () => <Loading /> },
+);
 const Payments = dynamic(
   () => import("../payments/Payments").then((m) => m.Payments),
   { ssr: false, loading: () => <Loading /> },
@@ -88,8 +92,15 @@ export function Khata({
     [search, setSearch] = useState(""),
     [q, setQ] = useState("");
   const cache = useQueryClient();
-  const [panel, show] = useState<"reports" | "disputes" | "payments">();
+  const [panel, show] = useState<
+    "reports" | "disputes" | "payments" | "reminders"
+  >();
   const [payAccount, setPayAccount] = useState<Account>();
+  function reminders(a?: Account) {
+    setPayAccount(a);
+    show("reminders");
+    window.scrollTo({ top: 0 });
+  }
   function payments(a?: Account) {
     setPayAccount(a);
     show("payments");
@@ -162,6 +173,15 @@ export function Khata({
         close={leave}
       />
     );
+  if (panel === "reminders" && manage)
+    return (
+      <Reminders
+        businessId={businessId}
+        account={payAccount}
+        owner={business.role === "OWNER"}
+        back={leave}
+      />
+    );
   if (panel === "payments" && manage)
     return (
       <Payments
@@ -219,6 +239,11 @@ export function Khata({
           <h2>{business.profile.name}</h2>
         </div>
         <div className="row">
+          {manage && (
+            <Button variant="ghost" onClick={() => reminders()}>
+              Reminders
+            </Button>
+          )}
           {manage && (
             <Button variant="ghost" onClick={() => payments()}>
               Payments
@@ -400,6 +425,7 @@ export function Khata({
               path={{ businessId, accountId: selected }}
               manage={manage}
               payments={payments}
+              reminders={reminders}
               canExport={!rights.isError && !!rights.data?.exports}
               back={() => open()}
               edit={edit}

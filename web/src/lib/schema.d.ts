@@ -1360,6 +1360,436 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/businesses/{businessId}/accounts/{accountId}/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consents */
+        get: operations["noticeConsents"];
+        put?: never;
+        /** Decide consent */
+        post: operations["noticeDecideConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/channels/{channel}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read channel */
+        get: operations["noticeReadChannel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set channel */
+        patch: operations["noticeSetChannel"];
+        trace?: never;
+    };
+    "/businesses/{businessId}/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Templates */
+        get: operations["noticeTemplates"];
+        put?: never;
+        /** Write template */
+        post: operations["noticeWriteTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/templates/{templateId}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revise template */
+        post: operations["noticeReviseTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/templates/{templateId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit template */
+        post: operations["noticeSubmitTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/templates/{templateId}/previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sample template */
+        post: operations["noticeSampleTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/reminder-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rules */
+        get: operations["noticeRules"];
+        put?: never;
+        /** Create rule */
+        post: operations["noticeCreateRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/reminder-rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read rule */
+        get: operations["noticeReadRule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit rule */
+        patch: operations["noticeEditRule"];
+        trace?: never;
+    };
+    "/businesses/{businessId}/automation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Automation */
+        get: operations["noticeAutomation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change automation */
+        patch: operations["noticeChangeAutomation"];
+        trace?: never;
+    };
+    "/businesses/{businessId}/reminders/previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview reminders */
+        post: operations["noticePreviewReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/reminders/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run reminders */
+        post: operations["noticeRunReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List messages */
+        get: operations["noticeListMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/messages/{messageId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Message events */
+        get: operations["noticeMessageEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/messages/{messageId}/sandbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sandbox content */
+        get: operations["noticeSandboxContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/messages/{messageId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry message */
+        post: operations["noticeRetryMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/accounts/{accountId}/click-to-chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Handoff */
+        post: operations["noticeHandoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/messages/{messageId}/opened": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chat opened */
+        post: operations["noticeChatOpened"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create rate */
+        post: operations["noticeCreateRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Spend */
+        get: operations["noticeSpend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inbox */
+        get: operations["noticeInbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/notifications/{notificationId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read notification */
+        post: operations["noticeReadNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read preferences */
+        get: operations["noticeReadPreferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change preferences */
+        patch: operations["noticeChangePreferences"];
+        trace?: never;
+    };
+    "/businesses/{businessId}/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Push subscription */
+        post: operations["noticePushSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/opt-outs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["withdrawReminderConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webhooks/messages/resend/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptResendEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1754,6 +2184,239 @@ export interface components {
         /** @enum {string} */
         Mode: "CASH" | "UPI" | "BANK" | "CHEQUE" | "OTHER";
         NonNegative: string;
+        NoticeAck: {
+            state: string;
+        };
+        NoticeBatch: {
+            queued: number;
+            skipped: number;
+        };
+        NoticeChange: {
+            /** @enum {string} */
+            mode: "OFF" | "SANDBOX" | "RESEND";
+        };
+        NoticeChannelSetting: {
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            /** @enum {string} */
+            mode: "OFF" | "SANDBOX" | "RESEND";
+            version: number;
+            liveAvailable: boolean;
+            sandboxAvailable: boolean;
+            ratePaise: string;
+        };
+        NoticeChat: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+        };
+        NoticeConsent: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            granted: boolean;
+            current: boolean;
+            language: string;
+            evidence: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NoticeConsentPage: {
+            items: components["schemas"]["NoticeConsent"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        NoticeContent: {
+            subject: string;
+            text: string;
+            html: string;
+            statementUrl: string;
+            pdf?: string;
+            qr?: string;
+        };
+        NoticeDecision: {
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            granted: boolean;
+            evidence: string;
+            language: string;
+        };
+        NoticeDraft: {
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            language: string;
+            body: string;
+        };
+        NoticeGroup: {
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            /** @enum {string} */
+            mode: "OFF" | "SANDBOX" | "RESEND";
+            count: number;
+            estimatedPaise: string;
+        };
+        NoticeHistory: {
+            /** Format: uuid */
+            id: string;
+            state: string;
+            reason?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NoticeHistoryPage: {
+            items: components["schemas"]["NoticeHistory"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        NoticeMessage: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            name: string;
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            state: string;
+            reason?: string;
+            estimatedPaise: string;
+            /** Format: date-time */
+            createdAt: string;
+            attempts: number;
+            hasContent: boolean;
+        };
+        NoticeMessagePage: {
+            items: components["schemas"]["NoticeMessage"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        NoticeNotice: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "PAYMENT" | "PAYMENT_FAILED" | "DUE" | "OVERDUE" | "LIMIT" | "DISPUTE" | "MESSAGE_FAILED" | "SUMMARY";
+            detail: string;
+            seen: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            external?: string;
+        };
+        NoticeNoticePage: {
+            items: components["schemas"]["NoticeNotice"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        NoticePlan: {
+            /** Format: uuid */
+            accountId?: string;
+            tag?: string;
+            minimumPaise: string;
+            channels: ("EMAIL" | "SMS" | "WHATSAPP")[];
+            attachPdf: boolean;
+        };
+        NoticePolicy: {
+            paused: boolean;
+            daily: number;
+        };
+        NoticePrefView: {
+            settings: components["schemas"]["NoticePreferences"];
+            version: number;
+            pushKey?: string;
+            emailAvailable: boolean;
+            whatsappAvailable: boolean;
+        };
+        NoticePreferences: {
+            muted: ("PAYMENT" | "PAYMENT_FAILED" | "DUE" | "OVERDUE" | "LIMIT" | "DISPUTE" | "MESSAGE_FAILED" | "SUMMARY")[];
+            push: ("PAYMENT" | "PAYMENT_FAILED" | "DUE" | "OVERDUE" | "LIMIT" | "DISPUTE" | "MESSAGE_FAILED" | "SUMMARY")[];
+            email: ("PAYMENT" | "PAYMENT_FAILED" | "DUE" | "OVERDUE" | "LIMIT" | "DISPUTE" | "MESSAGE_FAILED" | "SUMMARY")[];
+            whatsapp: ("PAYMENT" | "PAYMENT_FAILED" | "DUE" | "OVERDUE" | "LIMIT" | "DISPUTE" | "MESSAGE_FAILED" | "SUMMARY")[];
+        };
+        NoticePreview: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            expiresAt: string;
+            eligible: number;
+            excluded: number;
+            groups: components["schemas"]["NoticeGroup"][];
+            estimatedPaise: string;
+            sample?: string;
+            /** Format: date-time */
+            scheduledAt: string;
+        };
+        NoticeRate: {
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            ratePaise: string;
+        };
+        NoticeRendered: {
+            text: string;
+        };
+        NoticeRule: {
+            /** Format: uuid */
+            id: string;
+            config: components["schemas"]["NoticeRuleInput"];
+            version: number;
+        };
+        NoticeRuleInput: {
+            name: string;
+            /** @enum {string} */
+            trigger: "BEFORE" | "DUE" | "LATE_3" | "LATE_7" | "LATE_15" | "WEEKLY" | "MONTHLY";
+            beforeDays: number;
+            enabled: boolean;
+            plan: components["schemas"]["NoticePlan"];
+        };
+        NoticeRulePage: {
+            items: components["schemas"]["NoticeRule"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        NoticeRun: {
+            /** Format: uuid */
+            previewId: string;
+        };
+        NoticeSample: {
+            /** Format: uuid */
+            accountId: string;
+        };
+        NoticeSettings: {
+            paused: boolean;
+            daily: number;
+            version: number;
+            /** Format: date-time */
+            nextWindow: string;
+            inWindow: boolean;
+        };
+        NoticeSpend: {
+            items: components["schemas"]["NoticeUsage"][];
+        };
+        NoticeSubscription: {
+            endpoint: string;
+            enabled: boolean;
+        };
+        NoticeTemplate: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            language: string;
+            body: string;
+            status: string;
+            revision: number;
+        };
+        NoticeTemplatePage: {
+            items: components["schemas"]["NoticeTemplate"][];
+            /** Format: uuid */
+            nextCursor?: string;
+        };
+        NoticeUsage: {
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP";
+            simulated: number;
+            processed: number;
+            estimatedPaise: string;
+            spentPaise: string;
+        };
         /**
          * @description Exact positive paise, maximum 9223372036854775807. Spring enforces the upper bound before writes.
          * @example 90000
@@ -4698,6 +5361,906 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatchingEntry"][];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeConsents: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeConsentPage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeDecideConsent: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeDecision"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeAck"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeReadChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                channel: "EMAIL" | "SMS" | "WHATSAPP";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChannelSetting"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeSetChannel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+                channel: "EMAIL" | "SMS" | "WHATSAPP";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeChange"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChannelSetting"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeTemplates: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeTemplatePage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeWriteTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeDraft"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeTemplate"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeReviseTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeDraft"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeTemplate"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeSubmitTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeTemplate"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeSampleTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeSample"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeRendered"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeRules: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeRulePage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeCreateRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeRuleInput"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeRule"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeReadRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeRule"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeEditRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeRuleInput"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeRule"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeAutomation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeSettings"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeChangeAutomation: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticePolicy"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeSettings"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticePreviewReminders: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticePlan"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticePreview"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeRunReminders: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeRun"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeBatch"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeListMessages: {
+        parameters: {
+            query?: {
+                accountId?: string;
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeMessagePage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeMessageEvents: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeHistoryPage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeSandboxContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeContent"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeRetryMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeAck"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeHandoff: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChat"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeChatOpened: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeAck"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeCreateRate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeRate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChannelSetting"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeSpend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeSpend"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeInbox: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Return the previous page’s nextCursor for this list. Send the original snapshot on statement pages. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeNoticePage"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeReadNotification: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+                notificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeAck"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeReadPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticePrefView"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticeChangePreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Current strong ETag. Stale gives 412, missing gives 428. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticePreferences"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticePrefView"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    noticePushSubscription: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeSubscription"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeAck"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    withdrawReminderConsent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Statement": string;
+                /** @description One random UUID per command. Reuse for retries with identical content. A conflicting payload returns 409. Reauthorise before replay. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeAck"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    acceptResendEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "svix-id": string;
+                "svix-signature": string;
+                "svix-timestamp": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeAck"];
                 };
             };
             default: components["responses"]["Failure"];

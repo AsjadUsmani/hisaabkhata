@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Hisaabdhara HTTP contract
-  version: 0.4.0
+  version: 0.5.0
   contact:
     name: Asjad Usmani
     email: asjadusmani4@gmail.com
@@ -3090,6 +3090,981 @@ paths:
                 maxItems: 10
         default:
           $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/consents:
+    get:
+      operationId: noticeConsents
+      summary: Consents
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeConsentPage'
+        default:
+          $ref: '#/components/responses/Failure'
+    post:
+      operationId: noticeDecideConsent
+      summary: Decide consent
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/channels/{channel}:
+    get:
+      operationId: noticeReadChannel
+      summary: Read channel
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeChannelSetting'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      operationId: noticeSetChannel
+      summary: Set channel
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeChange'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeChannelSetting'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/templates:
+    get:
+      operationId: noticeTemplates
+      summary: Templates
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeTemplatePage'
+        default:
+          $ref: '#/components/responses/Failure'
+    post:
+      operationId: noticeWriteTemplate
+      summary: Write template
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeDraft'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeTemplate'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/templates/{templateId}/revisions:
+    post:
+      operationId: noticeReviseTemplate
+      summary: Revise template
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeDraft'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeTemplate'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/templates/{templateId}/submissions:
+    post:
+      operationId: noticeSubmitTemplate
+      summary: Submit template
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeTemplate'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/templates/{templateId}/previews:
+    post:
+      operationId: noticeSampleTemplate
+      summary: Sample template
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeSample'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRendered'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reminder-rules:
+    get:
+      operationId: noticeRules
+      summary: Rules
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRulePage'
+        default:
+          $ref: '#/components/responses/Failure'
+    post:
+      operationId: noticeCreateRule
+      summary: Create rule
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeRuleInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRule'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reminder-rules/{ruleId}:
+    get:
+      operationId: noticeReadRule
+      summary: Read rule
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ruleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRule'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      operationId: noticeEditRule
+      summary: Edit rule
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ruleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeRuleInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeRule'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/automation:
+    get:
+      operationId: noticeAutomation
+      summary: Automation
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeSettings'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      operationId: noticeChangeAutomation
+      summary: Change automation
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticePolicy'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeSettings'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reminders/previews:
+    post:
+      operationId: noticePreviewReminders
+      summary: Preview reminders
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticePlan'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticePreview'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/reminders/runs:
+    post:
+      operationId: noticeRunReminders
+      summary: Run reminders
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeRun'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeBatch'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages:
+    get:
+      operationId: noticeListMessages
+      summary: List messages
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeMessagePage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages/{messageId}/events:
+    get:
+      operationId: noticeMessageEvents
+      summary: Message events
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeHistoryPage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages/{messageId}/sandbox:
+    get:
+      operationId: noticeSandboxContent
+      summary: Sandbox content
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeContent'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages/{messageId}/retry:
+    post:
+      operationId: noticeRetryMessage
+      summary: Retry message
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/accounts/{accountId}/click-to-chat:
+    post:
+      operationId: noticeHandoff
+      summary: Handoff
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeChat'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/messages/{messageId}/opened:
+    post:
+      operationId: noticeChatOpened
+      summary: Chat opened
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/rates:
+    post:
+      operationId: noticeCreateRate
+      summary: Create rate
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeRate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeChannelSetting'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/usage:
+    get:
+      operationId: noticeSpend
+      summary: Spend
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeSpend'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/notifications:
+    get:
+      operationId: noticeInbox
+      summary: Inbox
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeNoticePage'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/notifications/{notificationId}/read:
+    post:
+      operationId: noticeReadNotification
+      summary: Read notification
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/notification-settings:
+    get:
+      operationId: noticeReadPreferences
+      summary: Read preferences
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - Access: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticePrefView'
+        default:
+          $ref: '#/components/responses/Failure'
+    patch:
+      operationId: noticeChangePreferences
+      summary: Change preferences
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticePreferences'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticePrefView'
+        default:
+          $ref: '#/components/responses/Failure'
+  /businesses/{businessId}/push-subscriptions:
+    post:
+      operationId: noticePushSubscription
+      summary: Push subscription
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Access: []
+        Csrf: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeSubscription'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /public/opt-outs:
+    post:
+      operationId: withdrawReminderConsent
+      parameters:
+      - in: header
+        name: X-Statement
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - Statement: []
+        Csrf: []
+      x-phase: 5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
+  /webhooks/messages/resend/events:
+    post:
+      operationId: acceptResendEvent
+      parameters:
+      - name: svix-id
+        in: header
+        schema:
+          type: string
+        required: true
+      - name: svix-signature
+        in: header
+        schema:
+          type: string
+        required: true
+      - name: svix-timestamp
+        in: header
+        schema:
+          type: string
+        required: true
+      security: []
+      x-phase: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAck'
+        default:
+          $ref: '#/components/responses/Failure'
 components:
   securitySchemes:
     Access:
@@ -4140,6 +5115,646 @@ components:
     NonNegative:
       type: string
       pattern: ^(0|[1-9][0-9]*)$
+    NoticeAck:
+      type: object
+      additionalProperties: false
+      properties:
+        state:
+          type: string
+      required:
+      - state
+    NoticeBatch:
+      type: object
+      additionalProperties: false
+      properties:
+        queued: &id004
+          type: integer
+          minimum: 0
+        skipped: *id004
+      required:
+      - queued
+      - skipped
+    NoticeChange:
+      type: object
+      additionalProperties: false
+      properties:
+        mode:
+          type: string
+          enum:
+          - 'OFF'
+          - SANDBOX
+          - RESEND
+      required:
+      - mode
+    NoticeChannelSetting:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        mode:
+          type: string
+          enum:
+          - 'OFF'
+          - SANDBOX
+          - RESEND
+        version:
+          type: integer
+          minimum: 0
+        liveAvailable: &id005
+          type: boolean
+        sandboxAvailable: *id005
+        ratePaise:
+          type: string
+      required:
+      - channel
+      - mode
+      - version
+      - liveAvailable
+      - sandboxAvailable
+      - ratePaise
+    NoticeChat:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+      required:
+      - id
+      - url
+    NoticeConsent:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        granted: &id006
+          type: boolean
+        current: *id006
+        language: &id007
+          type: string
+        evidence: *id007
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - channel
+      - granted
+      - current
+      - language
+      - evidence
+      - createdAt
+    NoticeConsentPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeConsent'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeContent:
+      type: object
+      additionalProperties: false
+      properties:
+        subject: &id008
+          type: string
+        text: *id008
+        html: *id008
+        statementUrl: *id008
+        pdf: *id008
+        qr: *id008
+      required:
+      - subject
+      - text
+      - html
+      - statementUrl
+    NoticeDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        granted:
+          type: boolean
+        evidence: &id009
+          type: string
+        language: *id009
+      required:
+      - channel
+      - granted
+      - evidence
+      - language
+    NoticeDraft:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        language: &id010
+          type: string
+        body: *id010
+      required:
+      - channel
+      - language
+      - body
+    NoticeGroup:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        mode:
+          type: string
+          enum:
+          - 'OFF'
+          - SANDBOX
+          - RESEND
+        count:
+          type: integer
+          minimum: 0
+        estimatedPaise:
+          type: string
+      required:
+      - channel
+      - mode
+      - count
+      - estimatedPaise
+    NoticeHistory:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        state: &id011
+          type: string
+        reason: *id011
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - state
+      - createdAt
+    NoticeHistoryPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeHistory'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeMessage:
+      type: object
+      additionalProperties: false
+      properties:
+        id: &id012
+          type: string
+          format: uuid
+        accountId: *id012
+        name: &id013
+          type: string
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        state: *id013
+        reason: *id013
+        estimatedPaise: *id013
+        createdAt:
+          type: string
+          format: date-time
+        attempts:
+          type: integer
+          minimum: 0
+        hasContent:
+          type: boolean
+      required:
+      - id
+      - accountId
+      - name
+      - channel
+      - state
+      - estimatedPaise
+      - createdAt
+      - attempts
+      - hasContent
+    NoticeMessagePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeMessage'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeNotice:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - PAYMENT
+          - PAYMENT_FAILED
+          - DUE
+          - OVERDUE
+          - LIMIT
+          - DISPUTE
+          - MESSAGE_FAILED
+          - SUMMARY
+        detail: &id014
+          type: string
+        seen:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        external: *id014
+      required:
+      - id
+      - kind
+      - detail
+      - seen
+      - createdAt
+    NoticeNoticePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeNotice'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticePlan:
+      type: object
+      additionalProperties: false
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        tag: &id015
+          type: string
+        minimumPaise: *id015
+        channels:
+          type: array
+          items:
+            type: string
+            enum:
+            - EMAIL
+            - SMS
+            - WHATSAPP
+        attachPdf:
+          type: boolean
+      required:
+      - minimumPaise
+      - channels
+      - attachPdf
+    NoticePolicy:
+      type: object
+      additionalProperties: false
+      properties:
+        paused:
+          type: boolean
+        daily:
+          type: integer
+          minimum: 0
+      required:
+      - paused
+      - daily
+    NoticePrefView:
+      type: object
+      additionalProperties: false
+      properties:
+        settings:
+          $ref: '#/components/schemas/NoticePreferences'
+        version:
+          type: integer
+          minimum: 0
+        pushKey:
+          type: string
+        emailAvailable: &id016
+          type: boolean
+        whatsappAvailable: *id016
+      required:
+      - settings
+      - version
+      - emailAvailable
+      - whatsappAvailable
+    NoticePreferences:
+      type: object
+      additionalProperties: false
+      properties:
+        muted:
+          type: array
+          items: &id017
+            type: string
+            enum:
+            - PAYMENT
+            - PAYMENT_FAILED
+            - DUE
+            - OVERDUE
+            - LIMIT
+            - DISPUTE
+            - MESSAGE_FAILED
+            - SUMMARY
+        push:
+          type: array
+          items: *id017
+        email:
+          type: array
+          items: *id017
+        whatsapp:
+          type: array
+          items: *id017
+      required:
+      - muted
+      - push
+      - email
+      - whatsapp
+    NoticePreview:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        expiresAt: &id020
+          type: string
+          format: date-time
+        eligible: &id018
+          type: integer
+          minimum: 0
+        excluded: *id018
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeGroup'
+        estimatedPaise: &id019
+          type: string
+        sample: *id019
+        scheduledAt: *id020
+      required:
+      - id
+      - expiresAt
+      - eligible
+      - excluded
+      - groups
+      - estimatedPaise
+      - scheduledAt
+    NoticeRate:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        ratePaise:
+          type: string
+      required:
+      - channel
+      - ratePaise
+    NoticeRendered:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+      required:
+      - text
+    NoticeRule:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        config:
+          $ref: '#/components/schemas/NoticeRuleInput'
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - config
+      - version
+    NoticeRuleInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        trigger:
+          type: string
+          enum:
+          - BEFORE
+          - DUE
+          - LATE_3
+          - LATE_7
+          - LATE_15
+          - WEEKLY
+          - MONTHLY
+        beforeDays:
+          type: integer
+          minimum: 0
+        enabled:
+          type: boolean
+        plan:
+          $ref: '#/components/schemas/NoticePlan'
+      required:
+      - name
+      - trigger
+      - beforeDays
+      - enabled
+      - plan
+    NoticeRulePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeRule'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeRun:
+      type: object
+      additionalProperties: false
+      properties:
+        previewId:
+          type: string
+          format: uuid
+      required:
+      - previewId
+    NoticeSample:
+      type: object
+      additionalProperties: false
+      properties:
+        accountId:
+          type: string
+          format: uuid
+      required:
+      - accountId
+    NoticeSettings:
+      type: object
+      additionalProperties: false
+      properties:
+        paused: &id022
+          type: boolean
+        daily: &id021
+          type: integer
+          minimum: 0
+        version: *id021
+        nextWindow:
+          type: string
+          format: date-time
+        inWindow: *id022
+      required:
+      - paused
+      - daily
+      - version
+      - nextWindow
+      - inWindow
+    NoticeSpend:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeUsage'
+      required:
+      - items
+    NoticeSubscription:
+      type: object
+      additionalProperties: false
+      properties:
+        endpoint:
+          type: string
+        enabled:
+          type: boolean
+      required:
+      - endpoint
+      - enabled
+    NoticeTemplate:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        language: &id023
+          type: string
+        body: *id023
+        status: *id023
+        revision:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - channel
+      - language
+      - body
+      - status
+      - revision
+    NoticeTemplatePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeTemplate'
+        nextCursor:
+          type: string
+          format: uuid
+      required:
+      - items
+    NoticeUsage:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - WHATSAPP
+        simulated: &id024
+          type: integer
+          minimum: 0
+        processed: *id024
+        estimatedPaise: &id025
+          type: string
+        spentPaise: *id025
+      required:
+      - channel
+      - simulated
+      - processed
+      - estimatedPaise
+      - spentPaise
     Paise:
       type: string
       pattern: ^[1-9][0-9]{0,18}$
@@ -4173,9 +5788,9 @@ components:
         eventId:
           type: string
           format: uuid
-        kind: &id004
+        kind: &id026
           type: string
-        outcome: *id004
+        outcome: *id026
         amountPaise:
           type: string
           pattern: ^[1-9][0-9]{0,18}$
@@ -4192,9 +5807,9 @@ components:
       type: object
       additionalProperties: false
       properties:
-        upi: &id005
+        upi: &id027
           type: boolean
-        sandbox: *id005
+        sandbox: *id027
       required:
       - upi
       - sandbox
@@ -4217,17 +5832,17 @@ components:
       type: object
       additionalProperties: false
       properties:
-        id: &id006
+        id: &id028
           type: string
           format: uuid
-        entryId: *id006
+        entryId: *id028
         amountPaise:
           type: string
           pattern: ^[1-9][0-9]{0,18}$
-        refundedPaise: &id007
+        refundedPaise: &id029
           type: string
           pattern: ^(0|[1-9][0-9]{0,18})$
-        pendingPaise: *id007
+        pendingPaise: *id029
         reference:
           type: string
         mode:
@@ -4513,10 +6128,10 @@ components:
           - PENDING
           - DONE
           - FAILED
-        recovered: &id008
+        recovered: &id030
           type: integer
           minimum: 0
-        flagged: *id008
+        flagged: *id030
       required:
       - id
       - state
@@ -4540,16 +6155,16 @@ components:
       type: object
       additionalProperties: false
       properties:
-        accountId: &id009
+        accountId: &id031
           type: string
           format: uuid
-        entryId: *id009
-        name: &id010
+        entryId: *id031
+        name: &id032
           type: string
         entryDate:
           type: string
           format: date
-        type: *id010
+        type: *id032
         contributionPaise:
           $ref: '#/components/schemas/Total'
         deltaPaise:
@@ -4576,10 +6191,10 @@ components:
         snapshot:
           type: string
           minLength: 1
-        from: &id011
+        from: &id033
           type: string
           format: date
-        to: *id011
+        to: *id033
       required:
       - items
       - snapshot
@@ -4625,10 +6240,10 @@ components:
         snapshot:
           type: string
           minLength: 1
-        from: &id012
+        from: &id034
           type: string
           format: date
-        to: *id012
+        to: *id034
       required:
       - items
       - snapshot
@@ -4640,9 +6255,9 @@ components:
       type: object
       additionalProperties: false
       properties:
-        reports: &id013
+        reports: &id035
           type: boolean
-        exports: *id013
+        exports: *id035
       required:
       - reports
       - exports
@@ -4697,11 +6312,11 @@ components:
       type: object
       additionalProperties: false
       properties:
-        id: &id014
+        id: &id036
           type: string
           format: uuid
-        accountId: *id014
-        accountName: &id016
+        accountId: *id036
+        accountName: &id038
           type: string
         mode:
           type: string
@@ -4711,11 +6326,11 @@ components:
         amountPaise:
           type: string
           pattern: ^[1-9][0-9]{0,18}$
-        receivedPaise: &id015
+        receivedPaise: &id037
           type: string
           pattern: ^(0|[1-9][0-9]{0,18})$
-        refundedPaise: *id015
-        remainingPaise: *id015
+        refundedPaise: *id037
+        remainingPaise: *id037
         state:
           type: string
           enum:
@@ -4732,8 +6347,8 @@ components:
           format: date-time
         qr:
           $ref: '#/components/schemas/UpiCode'
-        checkoutUrl: *id016
-        lastEvent: *id016
+        checkoutUrl: *id038
+        lastEvent: *id038
       required:
       - id
       - mode
@@ -4784,15 +6399,15 @@ components:
       type: object
       additionalProperties: false
       properties:
-        eventId: &id017
+        eventId: &id039
           type: string
           format: uuid
-        endpoint: *id017
+        endpoint: *id039
         environment:
           type: string
           enum:
           - TEST
-        requestId: *id017
+        requestId: *id039
         kind:
           type: string
           enum:
@@ -4802,7 +6417,7 @@ components:
           - REFUND_FAILED
         paymentId:
           type: string
-        refundId: *id017
+        refundId: *id039
         amountPaise:
           type: string
           pattern: ^[1-9][0-9]{0,18}$
@@ -4851,13 +6466,13 @@ components:
         url:
           type: string
           format: uri
-        to: &id019
+        to: &id041
           type: string
           format: date
-        allowPdf: &id018
+        allowPdf: &id040
           type: boolean
-        allowDispute: *id018
-        from: *id019
+        allowDispute: *id040
+        from: *id041
         allowPayment:
           type: boolean
       required:
@@ -5096,9 +6711,9 @@ components:
       type: object
       additionalProperties: false
       properties:
-        uri: &id020
+        uri: &id042
           type: string
-        image: *id020
+        image: *id042
       required:
       - uri
       - image

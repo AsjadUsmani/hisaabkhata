@@ -9,6 +9,7 @@ import { Brand, Theme, Button, Loading, Alert, useTask } from "@/components/ui";
 import { api, check, command, explain, ApiError, type Models } from "@/lib/api";
 import { rupees } from "@/lib/money";
 import { Amount, type Entry, labels, useCommand } from "../khata/shared";
+import { StopReminders } from "../reminders/Consent";
 import { PublicPay } from "../payments/common";
 import { Download } from "./Download";
 import { period, readable } from "./period";
@@ -176,6 +177,7 @@ function Statement({ linkId }: { linkId: string }) {
           <PublicPay due={first.summary.closingPaise} linkId={linkId} />
         )}
       {first.allowPdf && <Download linkId={linkId} />}
+      {!first.supplier && <StopReminders linkId={linkId} />}
       <div>
         <h2>Entries</h2>
         {!entries.length && <p>No entries in this period.</p>}

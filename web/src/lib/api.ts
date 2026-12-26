@@ -18,6 +18,22 @@ export const command = (key = crypto.randomUUID()) => ({
   header: { "Idempotency-Key": key },
 });
 const messages: Record<string, string> = {
+  PREVIEW_STALE:
+    "This preview expired or was already used. Check the log, then preview again.",
+  REMINDER_BLOCKED:
+    "Check the outstanding balance, WhatsApp permission and daily cap.",
+  QUIET_HOURS: "Open WhatsApp between 9 am and 8 pm IST.",
+  CONTACT_REQUIRED:
+    "Add this destination to the active customer profile before recording consent.",
+  RETRY_UNSAFE:
+    "Check the message history. This attempt cannot be retried safely.",
+  NARROW_AUDIENCE:
+    "Choose a tag or customer to keep this batch within 1,000 accounts.",
+  CHANNEL_UNAVAILABLE:
+    "This method is unavailable. Check the channel settings.",
+  UNSAFE_TEMPLATE:
+    "Use respectful language and only the provided variables. Extra links are blocked.",
+  DEVICE_LIMIT: "Remove an older push subscription before adding a new one.",
   REQUEST_CLOSED:
     "This request is closed. Refresh the payment to see its status.",
   DUE_CHANGED:

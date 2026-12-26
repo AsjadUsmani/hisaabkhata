@@ -80,6 +80,7 @@ export function Statement({
   manage,
   canExport,
   payments,
+  reminders,
   back,
   edit,
 }: {
@@ -87,6 +88,7 @@ export function Statement({
   manage: boolean;
   canExport: boolean;
   payments: (a: Account) => void;
+  reminders: (a: Account) => void;
   back: () => void;
   edit: (a: Account) => void;
 }) {
@@ -256,9 +258,14 @@ export function Statement({
         <Amount supplier={supplier} value={a.balance.signedPaise} />
       </div>
       {manage && !supplier && !a.archived && (
-        <Button variant="outline" onClick={() => payments(a)}>
-          Request payment
-        </Button>
+        <div className="row">
+          <Button variant="outline" onClick={() => payments(a)}>
+            Request payment
+          </Button>
+          <Button variant="outline" onClick={() => reminders(a)}>
+            Customer reminders
+          </Button>
+        </div>
       )}
       {a.oldestDue && (
         <p className="dueDate">

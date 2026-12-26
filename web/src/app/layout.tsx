@@ -5,6 +5,7 @@ import "./globals.css";
 import "./khata.css";
 import "./reports.css";
 import "./payments.css";
+import "./reminders.css";
 import type { ReactNode } from "react";
 
 export const metadata = {
