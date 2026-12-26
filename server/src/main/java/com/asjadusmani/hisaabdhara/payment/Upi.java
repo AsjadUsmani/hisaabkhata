@@ -10,16 +10,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import javax.imageio.ImageIO;
 
-final class Upi {
-  record Payee(String name, String upiId) {}
+public final class Upi {
+  public record Payee(String name, String upiId) {}
 
-  record Code(String uri, String image) {}
+  public record Code(String uri, String image) {}
 
   static String encode(String value) {
     return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
   }
 
-  static Code create(Payee payee, UUID id, Long amount) {
+  public static Code create(Payee payee, UUID id, Long amount) {
     String uri =
         "upi://pay?pa="
             + encode(payee.upiId())

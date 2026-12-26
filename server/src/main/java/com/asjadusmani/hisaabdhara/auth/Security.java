@@ -39,7 +39,9 @@ class Security {
     return http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .csrf(
             c ->
-                c.csrfTokenRepository(csrf).ignoringRequestMatchers("/api/v1/webhooks/payments/**"))
+                c.csrfTokenRepository(csrf)
+                    .ignoringRequestMatchers(
+                        "/api/v1/webhooks/payments/**", "/api/v1/webhooks/messages/resend/events"))
         .requestCache(c -> c.disable())
         .exceptionHandling(
             e ->
@@ -51,6 +53,7 @@ class Security {
                         "/actuator/health",
                         "/api/v1/public/**",
                         "/api/v1/webhooks/payments/**",
+                        "/api/v1/webhooks/messages/resend/events",
                         "/actuator/health/**",
                         "/api/v1/auth/csrf",
                         "/api/v1/auth/passkeys/options",
@@ -70,7 +73,8 @@ class Security {
                   HttpServletRequest req, HttpServletResponse res, FilterChain chain)
                   throws IOException, ServletException {
                 String path = req.getRequestURI();
-                if (path.startsWith("/api/v1/webhooks/payments/")) {
+                if (path.startsWith("/api/v1/webhooks/payments/")
+                    || path.equals("/api/v1/webhooks/messages/resend/events")) {
                   chain.doFilter(req, res);
                   return;
                 }

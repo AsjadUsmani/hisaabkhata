@@ -25,6 +25,8 @@ import tools.jackson.databind.*;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {
       "hd.sandbox=true",
+      "hd.reminders.delay=3600000",
+      "hd.reminders.plan=-",
       "hd.origin=http://localhost:3000",
       "hd.inbox=target/test-mail",
       "spring.datasource.hikari.maximum-pool-size=2",
